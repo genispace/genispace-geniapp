@@ -197,6 +197,7 @@ export interface EChartsChartRendererProps {
     | 'pie'
     | 'horizontalBar'
     | 'bar'
+    | 'stackedBar'
     | 'treemap'
     | 'sankey'
     | 'wordcloud'
@@ -276,6 +277,10 @@ export interface EChartsChartRendererProps {
   multiLineValueFields?: string[];
 
   multiLineStack?: boolean;
+
+  stackedBarValueFields?: string[];
+
+  tooltipFormatter?: (params: unknown[], rows: Record<string, unknown>[]) => string;
 
   heatmapXField?: string;
   heatmapYField?: string;
@@ -424,6 +429,11 @@ export interface EChartsChartRendererProps {
     label?: string;
     unit?: string;
     newlineAtEnd?: boolean;
+    textField?: string;
+    colorMode?: 'series' | 'signed';
+    signField?: string;
+    signedUpColor?: string;
+    signedDownColor?: string;
 
     displayContent?: 'sum' | 'ratio' | 'sumAndRatio';
     ratio?: { denominator: string; unit?: '%' | ''; prefix?: string };
@@ -498,6 +508,8 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
   lineCumulative = false,
   multiLineValueFields = [],
   multiLineStack,
+  stackedBarValueFields = [],
+  tooltipFormatter,
   heatmapXField = 'x',
   heatmapYField = 'y',
   heatmapValueField = 'value',
@@ -881,7 +893,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
     return `${scheme}::${custom}`;
   }, [chartColorScheme, colors]);
   const isLineLikeChart = chartType === 'line' || chartType === 'multiLine';
-  const isBarLikeChart = chartType === 'bar' || chartType === 'horizontalBar';
+  const isBarLikeChart = chartType === 'bar' || chartType === 'horizontalBar' || chartType === 'stackedBar';
   const isPieChart = chartType === 'pie';
   const isFunnelChart = chartType === 'funnel';
   const isGaugeLikeChart = chartType === 'gauge' || chartType === 'gaugeProgressRing';
@@ -1076,7 +1088,18 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
           )
         : [];
     const lineSeriesNames = chartType === 'line' ? [trim(valueField)].filter(Boolean) : [];
-    const barSeriesNames = isBarLikeChart ? [trim(valueField)].filter(Boolean) : [];
+    const stackedBarFields =
+      chartType === 'stackedBar'
+        ? (Array.isArray(stackedBarValueFields) ? stackedBarValueFields : []).map(trim).filter(Boolean)
+        : [];
+    const barSeriesNames =
+      chartType === 'stackedBar'
+        ? stackedBarFields.length > 0
+          ? stackedBarFields
+          : [trim(valueField)].filter(Boolean)
+        : isBarLikeChart
+          ? [trim(valueField)].filter(Boolean)
+          : [];
     const availableFields = hasWideFields
       ? wideFields
       : longSeriesNames.length > 0
@@ -1102,34 +1125,48 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
 
     return additionalStats
       .filter((item) => trim(item.field))
-      .filter((item) => availableFields.length === 0 || availableFields.includes(trim(item.field)))
+      .filter((item) => trim(item.textField) || availableFields.length === 0 || availableFields.includes(trim(item.field)))
       .map((item) => {
         const field = trim(item.field);
         const sum = sumByField(field);
         const displayName = item.label || (meta[field]?.alias as string | undefined) || field;
+        const firstRow = chartData[0] as Record<string, unknown> | undefined;
+        const textFieldKey = trim(item.textField);
+        const textValue = textFieldKey
+          ? (() => {
+              const raw = readRowFieldValue(firstRow, textFieldKey);
+              return raw != null && String(raw).trim() !== '' ? String(raw) : undefined;
+            })()
+          : undefined;
         const formatter = (meta[field] as { formatter?: unknown } | undefined)?.formatter;
-        let formattedValue: string | number = sum;
-        if (typeof formatter === 'function') {
-          formattedValue = formatter(sum);
-        } else if (formatter === 'percentage') {
-          formattedValue = `${sum}%`;
-        }
+        let formattedValue: string | number;
+        if (textValue !== undefined) {
+          formattedValue = textValue;
+        } else {
+          formattedValue = sum;
+          if (typeof formatter === 'function') {
+            formattedValue = formatter(sum);
+          } else if (formatter === 'percentage') {
+            formattedValue = `${sum}%`;
+          }
 
-        formattedValue = formatStatNumberWithGrouping(formattedValue);
+          formattedValue = formatStatNumberWithGrouping(formattedValue);
+        }
         const unit = item.unit || '';
         const hasDenominator = Boolean(trim(item.ratio?.denominator));
+        const denominatorSum = hasDenominator && item.ratio ? sumByField(trim(item.ratio.denominator)) : 0;
         const rawMode = item.displayContent;
         const effectiveMode: 'sum' | 'ratio' | 'sumAndRatio' =
-          rawMode === 'sum' || rawMode === 'ratio' || rawMode === 'sumAndRatio'
-            ? rawMode
-            : hasDenominator
-              ? 'sumAndRatio'
-              : 'sum';
+          textValue !== undefined
+            ? 'sum'
+            : rawMode === 'sum' || rawMode === 'ratio' || rawMode === 'sumAndRatio'
+              ? rawMode
+              : hasDenominator
+                ? 'sumAndRatio'
+                : 'sum';
 
         let ratioPart = '';
         if (hasDenominator && item.ratio) {
-          const denominator = trim(item.ratio.denominator);
-          const denominatorSum = sumByField(denominator);
           const pctStr =
             denominatorSum === 0 ? '-' : `${Math.round((sum / denominatorSum) * 100)}%`;
           const ratioPrefixText =
@@ -1140,7 +1177,34 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
         }
 
         const colorIndex = availableFields.indexOf(field);
-        const color = defaultColors[colorIndex >= 0 ? colorIndex % defaultColors.length : 0];
+        const seriesColor = defaultColors[colorIndex >= 0 ? colorIndex % defaultColors.length : 0];
+        let color = seriesColor;
+        if (item.colorMode === 'signed') {
+          const signFieldKey = trim(item.signField);
+          let signValue: number | null = null;
+          if (signFieldKey) {
+            if (textValue !== undefined) {
+              const rawSign = readRowFieldValue(firstRow, signFieldKey);
+              signValue =
+                rawSign != null && String(rawSign).trim() !== '' ? parseNumericLike(rawSign) : null;
+            } else {
+              signValue = sumByField(signFieldKey);
+            }
+          } else if (textValue !== undefined) {
+            signValue = parseNumericLike(textValue);
+          } else if (hasDenominator && denominatorSum === 0 && effectiveMode !== 'sum') {
+            signValue = null;
+          } else {
+            signValue = sum;
+          }
+          if (signValue !== null && Number.isFinite(signValue)) {
+            if (signValue > 0) {
+              color = trim(item.signedUpColor) || '#16a34a';
+            } else if (signValue < 0) {
+              color = trim(item.signedDownColor) || '#dc2626';
+            }
+          }
+        }
         return {
           displayName,
           formattedValue,
@@ -1148,6 +1212,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
           ratioPart,
           effectiveMode,
           color,
+          legendColor: seriesColor,
           newlineAtEnd: Boolean(item.newlineAtEnd)
         };
       });
@@ -1164,6 +1229,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
     formatStatNumberWithGrouping,
     meta,
     multiLineValueFields,
+    stackedBarValueFields,
     t,
     valueField
   ]);
@@ -1218,7 +1284,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
         }}
       >
         {lineLikeStatsItems.map(
-          ({ displayName, formattedValue, unit, ratioPart, effectiveMode, color, newlineAtEnd }, idx) => (
+          ({ displayName, formattedValue, unit, ratioPart, effectiveMode, color, legendColor, newlineAtEnd }, idx) => (
           <span
             key={`${displayName}-${idx}`}
             className={cn(
@@ -1226,7 +1292,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
               newlineAtEnd && 'block w-full max-w-full basis-full shrink-0'
             )}
             style={{
-              color,
+              color: legendColor,
               fontFamily: additionalStatsFontFamilyCss,
               fontWeight: statsFontWeight
             }}
@@ -1234,39 +1300,41 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
             {additionalStatsShowLegendSquare ? (
               <span
                 className="mr-2 inline-block h-2 w-2 shrink-0 self-center rounded-[2px]"
-                style={{ backgroundColor: color }}
+                style={{ backgroundColor: legendColor }}
               />
             ) : null}
             {effectiveMode === 'sum' ? (
               <>
-                {displayName}: {formattedValue}
-                {unit}
+                {displayName}: <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
               </>
             ) : effectiveMode === 'ratio' ? (
               <>
                 {displayName}:{' '}
-                {ratioPart ? (
-                  <span
-                    className="whitespace-pre-wrap"
-                    style={{
-                      fontFamily: additionalStatsFontFamilyCss,
-                      fontWeight: statsFontWeight
-                    }}
-                  >
-                    {ratioPart}
-                  </span>
-                ) : (
-                  '-'
-                )}
+                <span data-stat-value style={{ color }}>
+                  {ratioPart ? (
+                    <span
+                      className="whitespace-pre-wrap"
+                      style={{
+                        fontFamily: additionalStatsFontFamilyCss,
+                        fontWeight: statsFontWeight
+                      }}
+                    >
+                      {ratioPart}
+                    </span>
+                  ) : (
+                    '-'
+                  )}
+                </span>
               </>
             ) : (
               <>
-                {displayName}: {formattedValue}
-                {unit}
+                {displayName}: <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
                 {ratioPart ? (
                   <span
+                    data-stat-value
                     className="whitespace-pre-wrap"
                     style={{
+                      color,
                       fontFamily: additionalStatsFontFamilyCss,
                       fontWeight: statsFontWeight
                     }}
@@ -1715,6 +1783,179 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
             },
             data: pieData
           }]
+        };
+      }
+
+      case 'stackedBar': {
+        const stackFields = (Array.isArray(stackedBarValueFields) ? stackedBarValueFields : [])
+          .map((f) => String(f ?? '').trim())
+          .filter(Boolean);
+        const fields = stackFields.length > 0 ? stackFields : [String(valueField ?? '').trim() || 'value'];
+        const orientation: 'horizontal' | 'vertical' = barOrientation === 'horizontal' ? 'horizontal' : 'vertical';
+        const categories = chartData.map((item) => String(getRowName(item) ?? ''));
+        const categoryAxisLabelStrategy = resolveAxisLabelStrategy(
+          categories,
+          orientation === 'vertical' ? 'x' : 'y'
+        );
+        const series = fields.map((field, index) => ({
+          type: 'bar' as const,
+          name: meta[field]?.alias || field,
+          stack: 'total',
+          data: chartData.map((row) => {
+            const n = parseNumericLike((row as Record<string, unknown>)?.[field]);
+            return Number.isFinite(n) ? n : 0;
+          }),
+          itemStyle: { color: defaultColors[index % defaultColors.length] },
+          emphasis: { focus: 'series' as const },
+          barMaxWidth: 32
+        }));
+
+        const formatStackedBarAxisTick = (axisValue: number): string =>
+          formatDisplayNumber(Number(Number(axisValue).toFixed(2)), barNumberFormat);
+
+        return {
+          ...baseOption,
+          tooltip: showTooltip
+            ? {
+                trigger: 'axis',
+                axisPointer: { type: 'shadow' },
+                backgroundColor: themeColors.popover || '#fff',
+                borderColor: themeColors.border || '#e5e7eb',
+                borderWidth: 1,
+                borderRadius: 6,
+                textStyle: {
+                  color: themedForeground
+                },
+                formatter: (params: unknown) => {
+                  const arr = (Array.isArray(params) ? params : [params]) as unknown[];
+                  if (typeof tooltipFormatter === 'function') {
+                    return tooltipFormatter(arr, chartData);
+                  }
+                  if (!arr.length) return '';
+                  type StackTip = {
+                    axisValueLabel?: string;
+                    name?: string;
+                    marker?: string;
+                    seriesName?: string;
+                    seriesIndex?: number;
+                    value?: unknown;
+                  };
+                  const first = arr[0] as StackTip;
+                  const header = String(first.axisValueLabel ?? first.name ?? '');
+                  const body = arr.map((raw) => {
+                    const p = raw as StackTip;
+                    const field = typeof p.seriesIndex === 'number' ? fields[p.seriesIndex] : undefined;
+                    const fieldFormatter = field
+                      ? (meta[field] as { formatter?: unknown } | undefined)?.formatter
+                      : undefined;
+                    let valueText: unknown = p.value ?? '';
+                    if (typeof fieldFormatter === 'function') {
+                      valueText = fieldFormatter(p.value);
+                    } else if (fieldFormatter === 'percentage') {
+                      valueText = `${p.value}%`;
+                    }
+                    return `${p.marker ?? ''}${p.seriesName ?? ''}: ${valueText}`;
+                  });
+                  return [header, ...body].join('<br/>');
+                }
+              }
+            : undefined,
+          legend: showLegend
+            ? {
+                bottom: 0,
+                left: 'center',
+                padding: 0,
+                itemGap: 16,
+                textStyle: {
+                  color: themedForeground
+                },
+                icon: 'roundRect',
+                itemWidth: 10,
+                itemHeight: 8,
+                data: series.map((s) => s.name)
+              }
+            : undefined,
+          grid: {
+            left: '2%',
+            right: '3%',
+            top: statsRenderInChartTop ? '12%' : '8%',
+            bottom: showLegend ? 30 : '4%',
+            containLabel: true
+          },
+          xAxis: orientation === 'horizontal'
+            ? {
+                type: 'value',
+                name: '',
+                nameTextStyle: {
+                  color: themedForeground,
+                  ...(xAxisFontSize ? { fontSize: xAxisFontSize } : {})
+                },
+                axisLabel: {
+                  color: themedForeground,
+                  formatter: (value: number) => formatStackedBarAxisTick(Number(value)),
+                  ...(xAxisFontSize ? { fontSize: xAxisFontSize } : {})
+                },
+                axisLine: {
+                  lineStyle: axisLineStyle
+                },
+                splitLine: {
+                  show: true,
+                  lineStyle: splitLineStyle
+                }
+              }
+            : {
+                type: 'category',
+                data: categories,
+                axisLabel: {
+                  color: themedForeground,
+                  rotate: categoryAxisLabelStrategy.rotate,
+                  interval: categoryAxisLabelStrategy.interval,
+                  formatter: categoryAxisLabelStrategy.formatter,
+                  ...(xAxisFontSize ? { fontSize: xAxisFontSize } : {})
+                },
+                axisLine: {
+                  lineStyle: axisLineStyle
+                },
+                axisTick: { alignWithLabel: true }
+              },
+          yAxis: orientation === 'horizontal'
+            ? {
+                type: 'category',
+                data: categories,
+                inverse: true,
+                axisLabel: {
+                  color: themedForeground,
+                  rotate: categoryAxisLabelStrategy.rotate,
+                  interval: categoryAxisLabelStrategy.interval,
+                  formatter: categoryAxisLabelStrategy.formatter,
+                  ...(yAxisFontSize ? { fontSize: yAxisFontSize } : {})
+                },
+                axisLine: {
+                  lineStyle: axisLineStyle
+                },
+                splitLine: { show: false }
+              }
+            : {
+                type: 'value',
+                name: '',
+                nameTextStyle: {
+                  color: themedForeground,
+                  ...(yAxisFontSize ? { fontSize: yAxisFontSize } : {})
+                },
+                axisLabel: {
+                  color: themedForeground,
+                  formatter: (value: number) => formatStackedBarAxisTick(Number(value)),
+                  ...(yAxisFontSize ? { fontSize: yAxisFontSize } : {})
+                },
+                axisLine: {
+                  lineStyle: axisLineStyle
+                },
+                splitLine: {
+                  show: true,
+                  lineStyle: splitLineStyle
+                }
+              },
+          series
         };
       }
 
@@ -3225,6 +3466,8 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
     linePointLabelFontWeight,
     linePointLabelColor,
     multiLineValueFields,
+    stackedBarValueFields,
+    tooltipFormatter,
     heatmapXField,
     heatmapYField,
     heatmapValueField,

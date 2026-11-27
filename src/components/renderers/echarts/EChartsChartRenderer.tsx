@@ -291,6 +291,7 @@ export interface EChartsChartRendererProps {
   };
 
   stackedBarLegend?: {
+    selectedMode?: boolean;
     left?: 'left' | 'center' | 'right' | number;
     itemGap?: number;
     itemWidth?: number;
@@ -299,6 +300,8 @@ export interface EChartsChartRendererProps {
   };
 
   stackedBarMaxWidth?: number;
+  stackedBarCursor?: 'default' | 'pointer';
+  stackedBarTooltipPosition?: 'center';
   stackedBarTooltipExtraCssText?: string;
   stackedBarTooltipTextStyle?: { color?: string; fontSize?: number };
   stackedBarAxisMin?: number;
@@ -476,6 +479,8 @@ export interface EChartsChartRendererProps {
 
   additionalStatsLabelFontSize?: number;
 
+  additionalStatsLabelSuffix?: string;
+
   additionalStatsFontFamily?: AdditionalStatsFontFamilyChoice | string;
 
   additional_stats_font_family?: string;
@@ -548,6 +553,8 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
   stackedBarGrid,
   stackedBarLegend,
   stackedBarMaxWidth,
+  stackedBarCursor = 'pointer',
+  stackedBarTooltipPosition,
   stackedBarTooltipExtraCssText,
   stackedBarTooltipTextStyle,
   stackedBarAxisMin,
@@ -638,6 +645,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
   headerLabelPosition = 'header',
   additionalStats,
   additionalStatsLabelFontSize,
+  additionalStatsLabelSuffix = ':',
   additionalStatsFontFamily,
   additional_stats_font_family,
   additionalStatsFontWeight,
@@ -1353,11 +1361,11 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
             ) : null}
             {effectiveMode === 'sum' ? (
               <>
-                <span data-stat-label>{displayName}:</span> <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
+                <span data-stat-label>{displayName}{additionalStatsLabelSuffix}</span> <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
               </>
             ) : effectiveMode === 'ratio' ? (
               <>
-                <span data-stat-label>{displayName}:</span>{' '}
+                <span data-stat-label>{displayName}{additionalStatsLabelSuffix}</span>{' '}
                 <span data-stat-value style={{ color }}>
                   {ratioPart ? (
                     <span
@@ -1376,7 +1384,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
               </>
             ) : (
               <>
-                <span data-stat-label>{displayName}:</span> <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
+                <span data-stat-label>{displayName}{additionalStatsLabelSuffix}</span> <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
                 {ratioPart ? (
                   <span
                     data-stat-value
@@ -1851,6 +1859,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
         const maxStackValue = Math.max(...stackTotals.map(Math.abs), 0);
         const series = fields.map((field, index) => ({
           type: 'bar' as const,
+          cursor: stackedBarCursor,
           name: meta[field]?.alias || field,
           stack: 'total',
           stackStrategy: 'all',
@@ -1899,6 +1908,19 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
                 borderColor: themeColors.border || '#e5e7eb',
                 borderWidth: 1,
                 borderRadius: 6,
+                confine: stackedBarTooltipPosition === 'center',
+                position: stackedBarTooltipPosition === 'center'
+                  ? (
+                      _point: unknown,
+                      _params: unknown,
+                      _dom: unknown,
+                      _rect: unknown,
+                      size: { viewSize: number[]; contentSize: number[] }
+                    ) => [
+                      Math.max(0, (size.viewSize[0] - size.contentSize[0]) / 2),
+                      Math.max(0, (size.viewSize[1] - size.contentSize[1]) / 2)
+                    ]
+                  : undefined,
                 extraCssText: stackedBarTooltipExtraCssText,
                 textStyle: {
                   color: stackedBarTooltipTextStyle?.color ?? themedForeground,
@@ -1943,6 +1965,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
           legend: showLegend
             ? {
                 bottom: 0,
+                selectedMode: stackedBarLegend?.selectedMode ?? true,
                 left: stackedBarLegend?.left ?? 'center',
                 padding: 0,
                 itemGap: stackedBarLegend?.itemGap ?? 16,
@@ -3566,6 +3589,8 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
     stackedBarGrid,
     stackedBarLegend,
     stackedBarMaxWidth,
+    stackedBarCursor,
+    stackedBarTooltipPosition,
     stackedBarTooltipExtraCssText,
     stackedBarTooltipTextStyle,
     stackedBarAxisMin,

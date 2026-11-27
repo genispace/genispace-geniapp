@@ -202,6 +202,19 @@ describe('EChartsChartRenderer stackedBar', () => {
     expect(option.xAxis.data).toEqual(['一月', '二月']);
     expect(option.yAxis.type).toBe('value');
   });
+
+  it('supports a default bar cursor, disabled legend selection and a centered confined tooltip', () => {
+    renderStackedBar({
+      stackedBarCursor: 'default',
+      stackedBarLegend: { selectedMode: false },
+      stackedBarTooltipPosition: 'center',
+    });
+    const option = lastOption();
+    expect(option.series.every((series) => series.cursor === 'default')).toBe(true);
+    expect(option.legend.selectedMode).toBe(false);
+    expect(option.tooltip.confine).toBe(true);
+    expect(option.tooltip.position(null, null, null, null, { viewSize: [300, 200], contentSize: [100, 80] })).toEqual([100, 60]);
+  });
 });
 
 describe('EChartsChartRenderer additionalStats textField / signed colors', () => {
@@ -222,6 +235,14 @@ describe('EChartsChartRenderer additionalStats textField / signed colors', () =>
     );
     expect(statsContainer(container).textContent).toContain('+12.3%');
     expect(statsContainer(container).textContent).toContain('同比');
+  });
+
+  it('allows an empty additional stats label suffix', () => {
+    const { container } = renderStackedBar({
+      additionalStats: [{ field: 'a', label: '同比' }],
+      additionalStatsLabelSuffix: '',
+    });
+    expect(statsContainer(container).querySelector('[data-stat-label]')?.textContent).toBe('同比');
   });
 
   it('signed mode colors a positive sum with signedUpColor and keeps the legend square on the series color', () => {

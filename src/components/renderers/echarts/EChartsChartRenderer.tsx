@@ -302,6 +302,7 @@ export interface EChartsChartRendererProps {
   stackedBarMaxWidth?: number;
   stackedBarCursor?: 'default' | 'pointer';
   stackedBarTooltipPosition?: 'center';
+  stackedBarTooltipTriggerOn?: 'mousemove' | 'click' | 'mousemove|click';
   stackedBarTooltipExtraCssText?: string;
   stackedBarTooltipTextStyle?: { color?: string; fontSize?: number };
   stackedBarAxisMin?: number;
@@ -555,6 +556,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
   stackedBarMaxWidth,
   stackedBarCursor = 'pointer',
   stackedBarTooltipPosition,
+  stackedBarTooltipTriggerOn,
   stackedBarTooltipExtraCssText,
   stackedBarTooltipTextStyle,
   stackedBarAxisMin,
@@ -1903,11 +1905,13 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
           tooltip: showTooltip
             ? {
                 trigger: 'axis',
+                triggerOn: stackedBarTooltipTriggerOn,
                 axisPointer: { type: 'shadow' },
                 backgroundColor: themeColors.popover || '#fff',
                 borderColor: themeColors.border || '#e5e7eb',
                 borderWidth: 1,
                 borderRadius: 6,
+                appendToBody: stackedBarTooltipPosition === 'center' ? false : undefined,
                 confine: stackedBarTooltipPosition === 'center',
                 position: stackedBarTooltipPosition === 'center'
                   ? (
@@ -3591,6 +3595,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
     stackedBarMaxWidth,
     stackedBarCursor,
     stackedBarTooltipPosition,
+    stackedBarTooltipTriggerOn,
     stackedBarTooltipExtraCssText,
     stackedBarTooltipTextStyle,
     stackedBarAxisMin,

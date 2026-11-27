@@ -208,10 +208,13 @@ describe('EChartsChartRenderer stackedBar', () => {
       stackedBarCursor: 'default',
       stackedBarLegend: { selectedMode: false },
       stackedBarTooltipPosition: 'center',
+      stackedBarTooltipTriggerOn: 'mousemove',
     });
     const option = lastOption();
     expect(option.series.every((series) => series.cursor === 'default')).toBe(true);
     expect(option.legend.selectedMode).toBe(false);
+    expect(option.tooltip.triggerOn).toBe('mousemove');
+    expect(option.tooltip.appendToBody).toBe(false);
     expect(option.tooltip.confine).toBe(true);
     expect(option.tooltip.position(null, null, null, null, { viewSize: [300, 200], contentSize: [100, 80] })).toEqual([100, 60]);
   });

@@ -132,7 +132,7 @@ describe('EChartsChartRenderer stackedBar', () => {
     });
     const option = lastOption();
     expect(option.series).toHaveLength(2);
-    expect(option.series[0]).toMatchObject({ type: 'bar', name: '销售额', stack: 'total' });
+    expect(option.series[0]).toMatchObject({ type: 'bar', name: '销售额', stack: 'total', stackStrategy: 'all' });
     expect(option.series[0].itemStyle.color).toBe('#111111');
     expect(option.series[0].data).toEqual([10, 20]);
     expect(option.series[1]).toMatchObject({ type: 'bar', name: '利润', stack: 'total' });
@@ -341,6 +341,14 @@ describe('EChartsChartRenderer stackedBar native formatters', () => {
   it('formats axis ticks and rich total labels using raw rows', () => {
     renderStackedBar({
       stackedBarAxisFormatter: (value: number, maxValue: number) => `${value}/${maxValue}`,
+      stackedBarGrid: { left: 0, right: 0, top: 24, bottom: 28 },
+      stackedBarLegend: { left: 0, itemGap: 10.5, itemWidth: 10.5, itemHeight: 10.5, textStyle: { color: '#64748b', fontSize: 12 } },
+      stackedBarMaxWidth: 44,
+      stackedBarTooltipExtraCssText: 'padding:5.25px 8.75px;',
+      stackedBarTooltipTextStyle: { fontSize: 11 },
+      stackedBarAxisMin: 0,
+      stackedBarAxisLineVisible: false,
+      stackedBarAxisTickVisible: false,
       stackedBarLabelFormatter: ({ dataIndex, value }: { dataIndex: number; value: number }, rows: Record<string, unknown>[]) => ({
         text: `{amount|${value}}\n{delta|${rows[dataIndex].b}}`,
         rich: { amount: { color: '#6366f1' }, delta: { color: '#16a34a' } },
@@ -348,6 +356,17 @@ describe('EChartsChartRenderer stackedBar native formatters', () => {
     });
     const option = lastOption();
     expect(option.yAxis.axisLabel.formatter(100)).toBe('100/26');
+    expect(option.tooltip.extraCssText).toBe('padding:5.25px 8.75px;');
+    expect(option.tooltip.textStyle.fontSize).toBe(11);
+    expect(option.grid).toMatchObject({ left: 0, right: 0, top: 24, bottom: 28 });
+    expect(option.legend).toMatchObject({ left: 0, itemGap: 10.5, itemWidth: 10.5, itemHeight: 10.5 });
+    expect(option.legend.textStyle).toMatchObject({ color: '#64748b', fontSize: 12 });
+    expect(option.series[0].barMaxWidth).toBe(44);
+    expect(option.xAxis.axisLine.show).toBe(false);
+    expect(option.xAxis.axisTick.show).toBe(false);
+    expect(option.yAxis.axisLine.show).toBe(false);
+    expect(option.yAxis.axisTick.show).toBe(false);
+    expect(option.yAxis.min).toBe(0);
     expect(option.series[0].data[0]).toBe(10);
     expect(option.series[1].data[0]).toMatchObject({
       value: 4,

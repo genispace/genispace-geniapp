@@ -282,6 +282,30 @@ export interface EChartsChartRendererProps {
 
   stackedBarAxisFormatter?: (value: number, maxValue: number) => string;
 
+  stackedBarGrid?: {
+    left?: number | string;
+    right?: number | string;
+    top?: number | string;
+    bottom?: number | string;
+    containLabel?: boolean;
+  };
+
+  stackedBarLegend?: {
+    left?: 'left' | 'center' | 'right' | number;
+    itemGap?: number;
+    itemWidth?: number;
+    itemHeight?: number;
+    textStyle?: { color?: string; fontSize?: number };
+  };
+
+  stackedBarMaxWidth?: number;
+  stackedBarTooltipExtraCssText?: string;
+  stackedBarTooltipTextStyle?: { color?: string; fontSize?: number };
+  stackedBarAxisMin?: number;
+  stackedBarAxisMax?: number;
+  stackedBarAxisLineVisible?: boolean;
+  stackedBarAxisTickVisible?: boolean;
+
   stackedBarLabelFormatter?: (
     params: { dataIndex: number; name: string; value: number; seriesName: string },
     rows: Record<string, unknown>[]
@@ -521,6 +545,15 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
   multiLineStack,
   stackedBarValueFields = [],
   stackedBarAxisFormatter,
+  stackedBarGrid,
+  stackedBarLegend,
+  stackedBarMaxWidth,
+  stackedBarTooltipExtraCssText,
+  stackedBarTooltipTextStyle,
+  stackedBarAxisMin,
+  stackedBarAxisMax,
+  stackedBarAxisLineVisible,
+  stackedBarAxisTickVisible,
   stackedBarLabelFormatter,
   tooltipFormatter,
   heatmapXField = 'x',
@@ -1320,11 +1353,11 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
             ) : null}
             {effectiveMode === 'sum' ? (
               <>
-                {displayName}: <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
+                <span data-stat-label>{displayName}:</span> <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
               </>
             ) : effectiveMode === 'ratio' ? (
               <>
-                {displayName}:{' '}
+                <span data-stat-label>{displayName}:</span>{' '}
                 <span data-stat-value style={{ color }}>
                   {ratioPart ? (
                     <span
@@ -1343,7 +1376,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
               </>
             ) : (
               <>
-                {displayName}: <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
+                <span data-stat-label>{displayName}:</span> <span data-stat-value style={{ color }}>{formattedValue}{unit}</span>
                 {ratioPart ? (
                   <span
                     data-stat-value
@@ -1821,6 +1854,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
           type: 'bar' as const,
           name: meta[field]?.alias || field,
           stack: 'total',
+          stackStrategy: 'all',
           data: chartData.map((row, dataIndex) => {
             const n = parseNumericLike((row as Record<string, unknown>)?.[field]);
             const value = Number.isFinite(n) ? n : 0;
@@ -1848,7 +1882,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
           }),
           itemStyle: { color: defaultColors[index % defaultColors.length] },
           emphasis: { focus: 'series' as const },
-          barMaxWidth: 32
+          barMaxWidth: stackedBarMaxWidth ?? 32
         }));
 
         const formatStackedBarAxisTick = (axisValue: number): string =>
@@ -1866,8 +1900,12 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
                 borderColor: themeColors.border || '#e5e7eb',
                 borderWidth: 1,
                 borderRadius: 6,
+                extraCssText: stackedBarTooltipExtraCssText,
                 textStyle: {
-                  color: themedForeground
+                  color: stackedBarTooltipTextStyle?.color ?? themedForeground,
+                  ...(stackedBarTooltipTextStyle?.fontSize
+                    ? { fontSize: stackedBarTooltipTextStyle.fontSize }
+                    : {})
                 },
                 formatter: (params: unknown) => {
                   const arr = (Array.isArray(params) ? params : [params]) as unknown[];
@@ -1906,15 +1944,18 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
           legend: showLegend
             ? {
                 bottom: 0,
-                left: 'center',
+                left: stackedBarLegend?.left ?? 'center',
                 padding: 0,
-                itemGap: 16,
+                itemGap: stackedBarLegend?.itemGap ?? 16,
                 textStyle: {
-                  color: themedForeground
+                  color: stackedBarLegend?.textStyle?.color ?? themedForeground,
+                  ...(stackedBarLegend?.textStyle?.fontSize
+                    ? { fontSize: stackedBarLegend.textStyle.fontSize }
+                    : {})
                 },
                 icon: 'roundRect',
-                itemWidth: 10,
-                itemHeight: 8,
+                itemWidth: stackedBarLegend?.itemWidth ?? 10,
+                itemHeight: stackedBarLegend?.itemHeight ?? 8,
                 data: series.map((s) => s.name)
               }
             : undefined,
@@ -1923,11 +1964,14 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
             right: '3%',
             top: statsRenderInChartTop ? '12%' : '8%',
             bottom: showLegend ? 30 : '4%',
-            containLabel: true
+            containLabel: true,
+            ...stackedBarGrid
           },
           xAxis: orientation === 'horizontal'
             ? {
                 type: 'value',
+                min: stackedBarAxisMin,
+                max: stackedBarAxisMax,
                 name: '',
                 nameTextStyle: {
                   color: themedForeground,
@@ -1939,8 +1983,10 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
                   ...(xAxisFontSize ? { fontSize: xAxisFontSize } : {})
                 },
                 axisLine: {
+                  show: stackedBarAxisLineVisible ?? true,
                   lineStyle: axisLineStyle
                 },
+                axisTick: { show: stackedBarAxisTickVisible ?? true },
                 splitLine: {
                   show: true,
                   lineStyle: splitLineStyle
@@ -1957,9 +2003,10 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
                   ...(xAxisFontSize ? { fontSize: xAxisFontSize } : {})
                 },
                 axisLine: {
+                  show: stackedBarAxisLineVisible ?? true,
                   lineStyle: axisLineStyle
                 },
-                axisTick: { alignWithLabel: true }
+                axisTick: { alignWithLabel: true, show: stackedBarAxisTickVisible ?? true }
               },
           yAxis: orientation === 'horizontal'
             ? {
@@ -1974,12 +2021,16 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
                   ...(yAxisFontSize ? { fontSize: yAxisFontSize } : {})
                 },
                 axisLine: {
+                  show: stackedBarAxisLineVisible ?? true,
                   lineStyle: axisLineStyle
                 },
+                axisTick: { show: stackedBarAxisTickVisible ?? true },
                 splitLine: { show: false }
               }
             : {
                 type: 'value',
+                min: stackedBarAxisMin,
+                max: stackedBarAxisMax,
                 name: '',
                 nameTextStyle: {
                   color: themedForeground,
@@ -1991,8 +2042,10 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
                   ...(yAxisFontSize ? { fontSize: yAxisFontSize } : {})
                 },
                 axisLine: {
+                  show: stackedBarAxisLineVisible ?? true,
                   lineStyle: axisLineStyle
                 },
+                axisTick: { show: stackedBarAxisTickVisible ?? true },
                 splitLine: {
                   show: true,
                   lineStyle: splitLineStyle
@@ -3511,6 +3564,15 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
     multiLineValueFields,
     stackedBarValueFields,
     stackedBarAxisFormatter,
+    stackedBarGrid,
+    stackedBarLegend,
+    stackedBarMaxWidth,
+    stackedBarTooltipExtraCssText,
+    stackedBarTooltipTextStyle,
+    stackedBarAxisMin,
+    stackedBarAxisMax,
+    stackedBarAxisLineVisible,
+    stackedBarAxisTickVisible,
     stackedBarLabelFormatter,
     tooltipFormatter,
     heatmapXField,

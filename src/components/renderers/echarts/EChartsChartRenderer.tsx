@@ -1403,7 +1403,6 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
       return (
         <div className="data-empty flex items-center justify-center" style={{ height: `${height}px` }}>
           <div className="text-center">
-            <div className="text-4xl mb-2 opacity-50">📊</div>
             <p className={`text-sm ${SEMANTIC_COLORS.text.muted}`}>{i18n.t('renderers:chart.no_data', 'No data')}</p>
           </div>
         </div>
@@ -3658,7 +3657,6 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
           style={chartAreaStyle}
         >
           <div className="text-center">
-            <div className="text-4xl mb-2 opacity-50">📊</div>
             <p className={`text-sm ${SEMANTIC_COLORS.text.muted}`}>{i18n.t('renderers:chart.no_data', 'No data')}</p>
           </div>
         </div>

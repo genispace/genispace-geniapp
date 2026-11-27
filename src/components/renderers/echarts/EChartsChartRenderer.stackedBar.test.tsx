@@ -189,6 +189,12 @@ describe('EChartsChartRenderer stackedBar', () => {
     expect(option.yAxis.data).toEqual(['一月', '二月']);
   });
 
+  it('empty state does not render the chart icon', () => {
+    const { container } = renderStackedBar({ data: [] });
+    expect(container.textContent).toContain('No data');
+    expect(container.textContent).not.toContain('📊');
+  });
+
   it('vertical orientation keeps category on the x axis', () => {
     renderStackedBar();
     const option = lastOption();

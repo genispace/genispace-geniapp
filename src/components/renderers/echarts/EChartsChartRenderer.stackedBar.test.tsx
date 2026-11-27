@@ -324,4 +324,37 @@ describe('EChartsChartRenderer additionalStats textField / signed colors', () =>
     const stat = statsContainer(container).querySelector('span[style*="color"]') as HTMLElement;
     expect(stat).toHaveStyle({ color: '#111111' });
   });
+
+  it('supports fixed text colors without changing the legend square color', () => {
+    const { container } = renderStackedBar({
+      additionalStats: [{ field: 'a', color: '#171717' }],
+      additionalStatsShowLegendSquare: true,
+    });
+    const item = statsContainer(container).querySelector(':scope > span');
+    expect(item).toHaveStyle({ color: '#171717' });
+    expect(item?.querySelector('[data-stat-value]')).toHaveStyle({ color: '#171717' });
+    expect(item?.querySelector('span')).toHaveStyle({ backgroundColor: '#111111' });
+  });
+});
+
+describe('EChartsChartRenderer stackedBar native formatters', () => {
+  it('formats axis ticks and rich total labels using raw rows', () => {
+    renderStackedBar({
+      stackedBarAxisFormatter: (value: number, maxValue: number) => `${value}/${maxValue}`,
+      stackedBarLabelFormatter: ({ dataIndex, value }: { dataIndex: number; value: number }, rows: Record<string, unknown>[]) => ({
+        text: `{amount|${value}}\n{delta|${rows[dataIndex].b}}`,
+        rich: { amount: { color: '#6366f1' }, delta: { color: '#16a34a' } },
+      }),
+    });
+    const option = lastOption();
+    expect(option.yAxis.axisLabel.formatter(100)).toBe('100/26');
+    expect(option.series[0].data[0]).toBe(10);
+    expect(option.series[1].data[0]).toMatchObject({
+      value: 4,
+      label: {
+        formatter: '{amount|14}\n{delta|4}',
+        rich: { amount: { color: '#6366f1' }, delta: { color: '#16a34a' } },
+      },
+    });
+  });
 });

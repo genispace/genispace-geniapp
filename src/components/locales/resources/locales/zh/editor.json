@@ -739,6 +739,7 @@
     "additional_stats_text_field": "预格式化文本字段（可选）",
     "additional_stats_text_field_placeholder": "读取第一行的预格式化文本字段",
     "additional_stats_color_mode": "颜色模式",
+    "additional_stats_custom_color": "文字颜色（可选）",
     "additional_stats_color_mode_series": "跟随系列色",
     "additional_stats_color_mode_signed": "按涨跌着色",
     "additional_stats_sign_field": "涨跌判断字段",

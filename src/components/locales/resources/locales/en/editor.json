@@ -725,6 +725,7 @@
     "additional_stats_text_field": "Text field (optional)",
     "additional_stats_text_field_placeholder": "First-row formatted text field",
     "additional_stats_color_mode": "Color mode",
+    "additional_stats_custom_color": "Text color (optional)",
     "additional_stats_color_mode_series": "Series color",
     "additional_stats_color_mode_signed": "By trend",
     "additional_stats_sign_field": "Trend field",

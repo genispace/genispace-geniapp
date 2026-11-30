@@ -303,6 +303,7 @@ export interface EChartsChartRendererProps {
   stackedBarCursor?: 'default' | 'pointer';
   stackedBarTooltipPosition?: 'center';
   stackedBarTooltipTriggerOn?: 'mousemove' | 'click' | 'mousemove|click';
+  stackedBarEmphasisFocus?: 'series' | 'none';
   stackedBarTooltipExtraCssText?: string;
   stackedBarTooltipTextStyle?: { color?: string; fontSize?: number };
   stackedBarAxisMin?: number;
@@ -557,6 +558,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
   stackedBarCursor = 'pointer',
   stackedBarTooltipPosition,
   stackedBarTooltipTriggerOn,
+  stackedBarEmphasisFocus = 'series',
   stackedBarTooltipExtraCssText,
   stackedBarTooltipTextStyle,
   stackedBarAxisMin,
@@ -1891,7 +1893,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
             };
           }),
           itemStyle: { color: defaultColors[index % defaultColors.length] },
-          emphasis: { focus: 'series' as const },
+          emphasis: { focus: stackedBarEmphasisFocus },
           barMaxWidth: stackedBarMaxWidth ?? 32
         }));
 
@@ -3596,6 +3598,7 @@ const EChartsChartRenderer: React.FC<EChartsChartRendererProps> = ({
     stackedBarCursor,
     stackedBarTooltipPosition,
     stackedBarTooltipTriggerOn,
+    stackedBarEmphasisFocus,
     stackedBarTooltipExtraCssText,
     stackedBarTooltipTextStyle,
     stackedBarAxisMin,

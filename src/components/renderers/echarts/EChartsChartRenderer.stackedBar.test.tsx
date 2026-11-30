@@ -218,6 +218,14 @@ describe('EChartsChartRenderer stackedBar', () => {
     expect(option.tooltip.confine).toBe(true);
     expect(option.tooltip.position(null, null, null, null, { viewSize: [300, 200], contentSize: [100, 80] })).toEqual([100, 60]);
   });
+
+  it('defaults series emphasis focus to series and supports opting out with none', () => {
+    renderStackedBar();
+    expect(lastOption().series.every((series) => series.emphasis?.focus === 'series')).toBe(true);
+
+    renderStackedBar({ stackedBarEmphasisFocus: 'none' });
+    expect(lastOption().series.every((series) => series.emphasis?.focus === 'none')).toBe(true);
+  });
 });
 
 describe('EChartsChartRenderer additionalStats textField / signed colors', () => {

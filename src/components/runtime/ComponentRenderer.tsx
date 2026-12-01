@@ -1048,7 +1048,7 @@ const PageComponentRenderer: React.FC<PageComponentRendererProps> = ({
           ...echartsProps,
           barLengthAdjustment: barLengthAdjustmentBool,
           data,
-          loading,
+          loading: rawProps.loading === undefined ? loading : Boolean(rawProps.loading),
           useMockData: echartsUseMockData,
           mockData: echartsMockRows,
           id: localComponent.id,

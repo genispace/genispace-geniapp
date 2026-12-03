@@ -73,7 +73,7 @@ function diffParts(item: HeroKpiItem, row: Record<string, unknown> | null): { te
   return { text: `${d >= 0 ? '+' : ''}${d.toFixed(1)}%`, positive: d >= 0 };
 }
 
-function TrendBadge({ value, suffix = '%', onDark, fontSize }: { value: unknown; suffix?: string; onDark: boolean; fontSize: number }) {
+function TrendBadge({ value, suffix = '%', noIcon, onDark, fontSize }: { value: unknown; suffix?: string; noIcon?: boolean; onDark: boolean; fontSize: number }) {
   if (value === null || value === undefined || value === '') {
     return <span className={onDark ? 'text-white/50' : 'text-muted-foreground'} style={{ fontSize }}>—</span>;
   }
@@ -89,7 +89,7 @@ function TrendBadge({ value, suffix = '%', onDark, fontSize }: { value: unknown;
   const iconSize = Math.max(9, fontSize);
   return (
     <span className={cn('inline-flex items-center gap-0.5 font-medium', color)} style={{ fontSize }}>
-      <Icon style={{ width: iconSize, height: iconSize }} />
+      {!noIcon && <Icon style={{ width: iconSize, height: iconSize }} />}
       {up ? '+' : ''}{num.toFixed(1)}{suffix}
     </span>
   );
@@ -335,7 +335,7 @@ export function renderHeroRow(rowCfg: HeroRow, idx: number, ctx: Ctx): React.Rea
                     {i > 0 && <span className={onDark ? 'text-white/30' : 'text-border'} style={{ fontSize: trendLabelSize * s }}>|</span>}
                     <span className="inline-flex items-center gap-x-1">
                       <span className={muted} style={{ fontSize: trendLabelSize * s }}>{bi(it.label, ctx.lang)}</span>
-                      <TrendBadge value={readRowField(row, it.field)} suffix={it.suffix} onDark={onDark} fontSize={trendValueSize * s} />
+                      <TrendBadge value={readRowField(row, it.field)} suffix={it.suffix} noIcon={it.noIcon} onDark={onDark} fontSize={trendValueSize * s} />
                     </span>
                   </React.Fragment>
                 ))}
@@ -351,7 +351,7 @@ export function renderHeroRow(rowCfg: HeroRow, idx: number, ctx: Ctx): React.Rea
               <span key={i} className="inline-flex items-center gap-x-1 whitespace-nowrap">
                 {i > 0 && <span className={cn(onDark ? 'text-white/30' : 'text-border')} style={{ fontSize: trendLabelSize }}>|</span>}
                 <span className={muted} style={{ fontSize: trendLabelSize }}>{bi(it.label, ctx.lang)}</span>
-                <TrendBadge value={readRowField(row, it.field)} suffix={it.suffix} onDark={onDark} fontSize={trendValueSize} />
+                <TrendBadge value={readRowField(row, it.field)} suffix={it.suffix} noIcon={it.noIcon} onDark={onDark} fontSize={trendValueSize} />
               </span>
             ))}
           </div>
@@ -364,7 +364,7 @@ export function renderHeroRow(rowCfg: HeroRow, idx: number, ctx: Ctx): React.Rea
               {i > 0 && <span className={onDark ? 'text-white/30' : 'text-border'} style={{ fontSize: trendLabelSize }}>|</span>}
               <span className="inline-flex items-center gap-x-1">
                 <span className={muted} style={{ fontSize: trendLabelSize }}>{bi(it.label, ctx.lang)}</span>
-                <TrendBadge value={readRowField(row, it.field)} suffix={it.suffix} onDark={onDark} fontSize={trendValueSize} />
+                <TrendBadge value={readRowField(row, it.field)} suffix={it.suffix} noIcon={it.noIcon} onDark={onDark} fontSize={trendValueSize} />
               </span>
             </React.Fragment>
           ))}

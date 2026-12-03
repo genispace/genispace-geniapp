@@ -85,6 +85,10 @@ export interface AnalyticsColumn {
   /** Render this column only while one of these quick-filter pills is active
    *  (e.g. the live-share column exists only under the 'live' pill). Unset = always shown. */
   showForPills?: string[];
+  /** Task #328: columns sharing the same `group` value render as one gray band (header, body and
+   *  summary cells), replacing the zebra alternation — e.g. CRM cohort column families. The band
+   *  color is opaque so it also works on frozen sticky cells. Unset = no band. */
+  group?: string;
 }
 
 /** Pivot (long → wide) mode: rows arrive in long format (one row per rowKey × column value) and the
@@ -168,6 +172,8 @@ export interface AnalyticsTableRendererProps {
   headerColors?: Record<string, string>;
   zebra?: boolean;
   zebraClassName?: string;
+  /** Background class of `group`-banded columns (see AnalyticsColumn.group). */
+  groupClassName?: string;
   /** Highlight the row whose `field` equals a static `value` or a live bus param `valueParam`. */
   highlightRow?: { field: string; value?: string; valueParam?: string; badge?: unknown };
   /** Per-role content font sizes (px). Raise these for low-vision users; empty = readable defaults. */
@@ -242,6 +248,8 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
   // Opaque (not translucent) so frozen sticky cells — which must be opaque to occlude scrolled
   // columns — can use the exact same color and the frozen column blends seamlessly into the row.
   zebraClassName = 'bg-slate-50 dark:bg-neutral-900',
+  /** Background of `group`-banded columns (header/body/summary). Opaque, like zebraClassName. */
+  groupClassName = 'bg-slate-100 dark:bg-neutral-700',
   highlightRow,
   headerFontSize,
   cellFontSize,
@@ -629,6 +637,7 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                     className={cn(
                       headerCellClass,
                       'px-2 py-1.5 font-medium',
+                      col.group && groupClassName,
                       col.sticky && 'sticky z-20',
                       col.align === 'center' ? 'whitespace-nowrap text-center'
                         : col.align === 'left' || col.sticky ? 'text-left'
@@ -710,7 +719,7 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                   {effectiveColumns.map(col => (
                     <td
                       key={col.key}
-                      className={cn('px-2 py-1.5', cellAlignClass(col), col.sticky && stickyBg, hl && col.sticky && !showIndex && 'border-l-2 border-indigo-400')}
+                      className={cn('px-2 py-1.5', cellAlignClass(col), col.group ? groupClassName : col.sticky && stickyBg, hl && col.sticky && !showIndex && 'border-l-2 border-indigo-400')}
                       style={{ ...colStyle(col), fontSize: cellFs }}
                     >
                       {col.kind === 'label' && expandable ? (
@@ -730,7 +739,7 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                     {effectiveColumns.map(col => (
                       <td
                         key={col.key}
-                        className={cn('px-2 py-1.5', cellAlignClass(col), col.sticky && childStickyBg)}
+                        className={cn('px-2 py-1.5', cellAlignClass(col), col.group ? groupClassName : col.sticky && childStickyBg)}
                         style={{ ...colStyle(col), fontSize: cellFs, ...(col.kind === 'label' ? { paddingLeft: 28 } : {}) }}
                       >
                         {renderCell(col, cr)}
@@ -768,7 +777,8 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                     key={col.key}
                     className={cn(
                       'px-2 py-1.5',
-                      col.sticky && 'sticky z-20 bg-slate-50 dark:bg-neutral-800 text-slate-700 dark:text-neutral-300',
+                      col.sticky && 'sticky z-20 text-slate-700 dark:text-neutral-300',
+                      col.group ? groupClassName : col.sticky && 'bg-slate-50 dark:bg-neutral-800',
                       col.align === 'center' ? 'text-center'
                         : col.align === 'left' || col.sticky ? 'text-left'
                         : 'text-right'

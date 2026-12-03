@@ -26,7 +26,7 @@ export interface HeroKpiItem {
 export type HeroRow =
   | { type: 'text'; text?: unknown; field?: string; format?: HeroRowFormat; size?: 'xs' | 'sm' | 'base'; muted?: boolean }
   | { type: 'metric'; field: string; format?: HeroRowFormat; prefix?: string; suffix?: string; label?: string; lyField?: string; lyLabel?: string; lyFormat?: HeroRowFormat; currency?: string; /** Render LY inline in parens on the same line as the value (e.g. Y3.6K (LY Y323.1K)) instead of below it. */ lyInline?: boolean; /** Shrink the row's font sizes so value + inline LY always fit on ONE line (replaces the narrow-flow wrap point). */ autoFit?: boolean }
-  | { type: 'trend-badges'; items: Array<{ label: string; field: string; suffix?: string }>; /** Shrink the strip's font sizes so all badges stay on ONE line (replaces the narrow-flow flex-wrap). */ autoFit?: boolean }
+  | { type: 'trend-badges'; items: Array<{ label: string; field: string; suffix?: string; /** Task #328: hide the trending arrow icon (pp delta badges). */ noIcon?: boolean }>; /** Shrink the strip's font sizes so all badges stay on ONE line (replaces the narrow-flow flex-wrap). */ autoFit?: boolean }
   | { type: 'key-value'; label: string; field: string; format?: HeroRowFormat; prefix?: string; suffix?: string; signedColor?: boolean; signed?: boolean; currency?: string; /** Shrink the row's font sizes so label + value always fit on ONE line. */ autoFit?: boolean }
   // Two metrics on one row: `label label2 value1 value2` — e.g. Target Gap Y204.6K -Y200.9K. value2 can be
   // signed (explicit +) and signed-colored (green/red). Merges what used to be two key-value rows onto one line.

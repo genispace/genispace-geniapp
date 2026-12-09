@@ -72,6 +72,17 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
   // Thumb dragging: pointer capture + snap to the nearest tick
   const trackRef = useRef<HTMLDivElement | null>(null);
   const dragSide = useRef<'min' | 'max' | null>(null);
+  // Overlapped thumbs (same tick): the side is decided by the first drag direction instead of the
+  // pressed knob — dragging left pulls min down, dragging right pulls max up, so the range always
+  // extends (comment 9270). Pending until the first horizontal move.
+  const dragPending = useRef<number | null>(null);
+  const resolveDragSide = (clientX: number) => {
+    if (dragPending.current == null) return;
+    const dx = clientX - dragPending.current;
+    if (dx === 0) return;
+    dragSide.current = dx < 0 ? 'min' : 'max';
+    dragPending.current = null;
+  };
   const moveToClientX = useCallback((clientX: number) => {
     const el = trackRef.current;
     const side = dragSide.current;
@@ -97,13 +108,20 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
     // Stop the press from bubbling to the track handler: when both thumbs sit on the same tick the
     // track's "nearer thumb" rule would grab the wrong side
     e.stopPropagation();
-    dragSide.current = side;
+    const overlapped = minSnap.index === maxSnap.index && value.min != null && value.min === value.max;
+    if (overlapped) {
+      dragSide.current = null;
+      dragPending.current = e.clientX;
+    } else {
+      dragSide.current = side;
+    }
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   };
   const onKnobPointerMove = (e: React.PointerEvent) => {
+    resolveDragSide(e.clientX);
     if (dragSide.current) moveToClientX(e.clientX);
   };
-  const onKnobPointerUp = () => { dragSide.current = null; };
+  const onKnobPointerUp = () => { dragSide.current = null; dragPending.current = null; };
   const onTrackPointerDown = (e: React.PointerEvent) => {
     // Track press: move the nearer thumb and keep it captured so a press-and-drag works in one motion
     const el = trackRef.current;
@@ -113,14 +131,25 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
     const index = Math.round(ratio * last);
     const dMin = Math.abs(index - minSnap.index);
     const dMax = Math.abs(index - maxSnap.index);
-    dragSide.current = dMin <= dMax ? 'min' : 'max';
+    const overlapped = minSnap.index === maxSnap.index && value.min != null && value.min === value.max;
+    if (overlapped && dMin === 0) {
+      // Press lands on the overlapped tick: let the drag direction pick the side, same as the knob
+      dragSide.current = null;
+      dragPending.current = e.clientX;
+    } else if (overlapped) {
+      // Press beside the overlap: extend toward the pressed side (nearest-side rule is a tie here)
+      dragSide.current = index < minSnap.index ? 'min' : 'max';
+    } else {
+      dragSide.current = dMin <= dMax ? 'min' : 'max';
+    }
     el.setPointerCapture(e.pointerId);
     moveToClientX(e.clientX);
   };
   const onTrackPointerMove = (e: React.PointerEvent) => {
+    resolveDragSide(e.clientX);
     if (dragSide.current) moveToClientX(e.clientX);
   };
-  const onTrackPointerUp = () => { dragSide.current = null; };
+  const onTrackPointerUp = () => { dragSide.current = null; dragPending.current = null; };
 
   const pct = (i: number) => `${(i / last) * 100}%`;
   const fillLeft = pct(minSnap.index);

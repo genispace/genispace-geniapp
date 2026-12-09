@@ -73,4 +73,26 @@ describe('RangeSliderField thumb dragging', () => {
     pointer(maxKnob, 'pointermove', 500); // tick 5 -> value 4
     expect(onChange.mock.calls.at(-1)![0]).toEqual({ min: 3, max: 4 });
   });
+
+  it('overlapped thumbs: dragging left from the overlap extends min (comment 9270)', () => {
+    const { onChange } = setup({ min: 3, max: 3 }); // overlapped on tick 4 (value 3)
+    const maxKnob = screen.getByLabelText('Qty max');
+    pointer(maxKnob, 'pointerdown', 400);
+    pointer(maxKnob, 'pointermove', 300); // drag left -> pulls min: tick 3 -> value 2
+    expect(onChange.mock.calls.at(-1)![0]).toEqual({ min: 2, max: 3 });
+  });
+
+  it('overlapped thumbs: track press beside the overlap extends toward the pressed side', () => {
+    const { onChange, track } = setup({ min: 3, max: 3 });
+    pointer(track, 'pointerdown', 700); // above the overlap -> max jumps: tick 7 -> value 6
+    expect(onChange.mock.calls.at(-1)![0]).toEqual({ min: 3, max: 6 });
+  });
+
+  it('overlapped thumbs: track press on the overlap defers to drag direction', () => {
+    const { onChange, track } = setup({ min: 3, max: 3 });
+    pointer(track, 'pointerdown', 400); // press on the overlapped tick: no change yet
+    expect(onChange).not.toHaveBeenCalled();
+    pointer(track, 'pointermove', 200); // drag left -> min extends: tick 2 -> value 1
+    expect(onChange.mock.calls.at(-1)![0]).toEqual({ min: 1, max: 3 });
+  });
 });

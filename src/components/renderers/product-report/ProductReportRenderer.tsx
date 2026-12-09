@@ -493,9 +493,8 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
   const qfMetric = quickFilter?.metricLabel ? resolveBilingualText(quickFilter.metricLabel, language) : t('product_report.quick_filter_metric', 'Qty');
   const qfUnit = quickFilter?.unit ? resolveBilingualText(quickFilter.unit, language) : t('product_report.quick_filter_unit', 'pcs');
   const qfPlaceholder = quickFilter?.inputPlaceholder ? resolveBilingualText(quickFilter.inputPlaceholder, language) : t('product_report.quick_filter_placeholder', 'Any');
-  const qfHint = quickFilter?.hint
-    ? resolveBilingualText(quickFilter.hint, language)
-    : t('product_report.quick_filter_hint', 'Drag the ruler to fill the range (">10" = no upper bound, max clears); or type exact values (out-of-scale values like <0 returns or >10 allowed); leave either side empty = unbounded');
+  // No default footer hint (comment 9274): the ruler is self-explanatory; config may still set one
+  const qfHint = quickFilter?.hint ? resolveBilingualText(quickFilter.hint, language) : undefined;
 
   const handleSubTabChange = (k: string) => {
     pushTabHistory({ primaryKey, subTabKey: k });

@@ -219,8 +219,10 @@ export interface AnalyticsTableRendererProps {
    *  ranks R+N. Tied rows show a two-line index cell: the big shared rank plus an 8px
    *  "subRank/tieCount" line numbered by the fixed secondary key (`subKeyField` asc, then
    *  `nameField`) — decoupled from the table sort. When enabled it overrides the displayed rank
-   *  (indexField may still drive the header sort). All rows align to a uniform 46px row height. */
-  tieRank?: { enabled?: boolean; valueField?: string; subKeyField?: string; nameField?: string };
+   *  (indexField may still drive the header sort). All rows align to a uniform 46px row height.
+   *  `showSubRank: false` (comment 9277) drops the sub-rank line: tied rows show only the shared
+   *  rank in the standard single-line cell (the "1224" skip numbering still applies). */
+  tieRank?: { enabled?: boolean; valueField?: string; subKeyField?: string; nameField?: string; showSubRank?: boolean };
   /** Pin the summary (total) row to the bottom of the scroll container while the list scrolls
    *  (tfoot position:sticky). Default true; set false for a plain in-flow footer. */
   stickySummary?: boolean;
@@ -440,6 +442,7 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
   // Tie-aware ranking (#25 follow-up): computed over the FULL derived row set (pre-search, pre-sort) so
   // ranks and sub-ranks stay fixed no matter how the user sorts or filters client-side.
   const tieRankEnabled = !!tieRank?.enabled && !!tieRank?.valueField;
+  const tieSubRankVisible = tieRank?.showSubRank !== false;
   const tieMap = useMemo(
     () => (tieRankEnabled
       ? computeTieRanks(derivedRows, {
@@ -765,10 +768,10 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                     const rank = displayRankOf(r, i);
                     return (
                       <td
-                        className={cn('sticky left-0 z-10 px-2 text-center tabular-nums', tieMap ? 'py-1' : 'py-1.5', stickyBg, hl ? 'text-indigo-400 dark:text-indigo-300' : 'text-slate-300 dark:text-neutral-600', hl && 'border-l-2 border-indigo-400')}
+                        className={cn('sticky left-0 z-10 px-2 text-center tabular-nums', tieMap && tieSubRankVisible ? 'py-1' : 'py-1.5', stickyBg, hl ? 'text-indigo-400 dark:text-indigo-300' : 'text-slate-300 dark:text-neutral-600', hl && 'border-l-2 border-indigo-400')}
                         style={{ ...indexColStyle, fontSize: cellFs }}
                       >
-                        {tieMap ? (
+                        {tieMap && tieSubRankVisible ? (
                           // Tie mode (#25 follow-up): uniform 46px row height (38px content + py-1);
                           // tied rows add an 8px "subRank/tieCount" line under the shared rank, and
                           // the badge gets the remaining vertical budget (28px) via fitHeight.
@@ -784,6 +787,9 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                           </span>
                         ) : showBadgeFor(rank) ? (
                           <RankBadgeIcon style={rankBadge?.style} rank={rank} fitHeight={24} />
+                        ) : tieMap ? (
+                          // Sub-rank hidden (comment 9277): tied rows show just the shared tie rank
+                          <span className="font-bold">{rank ?? '—'}</span>
                         ) : (
                           indexField ? formatIndexValue(r[indexField]) : i + 1
                         )}

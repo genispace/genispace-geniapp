@@ -141,6 +141,32 @@ describe('AnalyticsTableRenderer tieRank (#25追加)', () => {
     expect(screen.getByText('1/3')).toBeInTheDocument();
     expect(screen.getByText('4')).toBeInTheDocument();
   });
+
+  it('showSubRank: false hides the sub line and shows only the shared rank (comment 9277)', () => {
+    renderTable({ tieRank: { ...TIE_CFG, showSubRank: false } }, TIED);
+    // No "n/m" sub-rank text anywhere.
+    expect(screen.queryByText('1/3')).not.toBeInTheDocument();
+    expect(screen.queryByText('2/3')).not.toBeInTheDocument();
+    expect(screen.queryByText('3/3')).not.toBeInTheDocument();
+    // Tied rows share the same big rank; the "1224" skip numbering still applies (next rank is 4).
+    const rankCells = screen.getAllByText('1').filter(el => el.tagName === 'SPAN' && el.className.includes('font-bold'));
+    expect(rankCells.length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByText('4')).toBeInTheDocument();
+    // Standard single-line row padding is restored (no 46px tie-mode cell).
+    expect(screen.queryByText('4')!.closest('td')!.className).toContain('py-1.5');
+  });
+
+  it('showSubRank: false keeps badges for tied top ranks at the standard 24px height', () => {
+    const { container } = renderTable(
+      { tieRank: { ...TIE_CFG, showSubRank: false }, rankBadge: { enabled: true, style: 'rosette', topN: 3 } },
+      TIED,
+    );
+    const badges = container.querySelectorAll('svg[data-rank-badge="rosette"]');
+    expect(badges).toHaveLength(3);
+    expect([...badges].map(b => b.getAttribute('data-rank'))).toEqual(['1', '1', '1']);
+    expect(badges[0].getAttribute('height')).toBe('24');
+    expect(screen.queryByText('1/3')).not.toBeInTheDocument();
+  });
 });
 
 describe('AnalyticsTableRenderer stickySummary (#28)', () => {

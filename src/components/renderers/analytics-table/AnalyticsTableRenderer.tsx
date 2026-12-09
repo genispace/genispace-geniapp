@@ -786,9 +786,11 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                             )}
                           </span>
                         ) : showBadgeFor(rank) ? (
-                          // Centered wrapper: a bare SVG ignores the td's text-align (comment 9280)
+                          // Centered wrapper: a bare SVG ignores the td's text-align (comment 9280).
+                          // 32px badge (comment 9297): single-line rows have no height cap, the
+                          // badge itself sets the top-N row height (~44px with py-1.5).
                           <span className="flex items-center justify-center">
-                            <RankBadgeIcon style={rankBadge?.style} rank={rank} fitHeight={24} />
+                            <RankBadgeIcon style={rankBadge?.style} rank={rank} fitHeight={32} />
                           </span>
                         ) : tieMap ? (
                           // Sub-rank hidden (comment 9277): tied rows show just the shared tie rank

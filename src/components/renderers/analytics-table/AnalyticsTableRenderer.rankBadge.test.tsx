@@ -162,7 +162,7 @@ describe('AnalyticsTableRenderer tieRank (#25追加)', () => {
     expect(screen.queryByText('4')!.closest('td')!.className).toContain('py-1.5');
   });
 
-  it('showSubRank: false keeps badges for tied top ranks at the standard 24px height', () => {
+  it('showSubRank: false keeps badges for tied top ranks at the enlarged 32px height (comment 9297)', () => {
     const { container } = renderTable(
       { tieRank: { ...TIE_CFG, showSubRank: false }, rankBadge: { enabled: true, style: 'rosette', topN: 3 } },
       TIED,
@@ -170,7 +170,7 @@ describe('AnalyticsTableRenderer tieRank (#25追加)', () => {
     const badges = container.querySelectorAll('svg[data-rank-badge="rosette"]');
     expect(badges).toHaveLength(3);
     expect([...badges].map(b => b.getAttribute('data-rank'))).toEqual(['1', '1', '1']);
-    expect(badges[0].getAttribute('height')).toBe('24');
+    expect(badges[0].getAttribute('height')).toBe('32');
     expect(screen.queryByText('1/3')).not.toBeInTheDocument();
   });
 });

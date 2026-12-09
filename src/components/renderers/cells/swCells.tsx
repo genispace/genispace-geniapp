@@ -75,6 +75,8 @@ export interface SwCellProps {
   emptyDash?: boolean;
   /** Delta cells only: when the displayed (1-decimal) value is 0, render it without the leading '+' and in the neutral text color (not the up/down color). */
   hideSignWhenZero?: boolean;
+  /** Delta cells only: unit appended to the signed value ('%' default; 'pp' for share-delta columns, task #328). */
+  suffix?: string;
 
   currency?: string;
   
@@ -236,7 +238,7 @@ function DeltaCell({
   return (
     <span className={cn('tabular-nums', hideSign ? 'text-slate-700 dark:text-neutral-300' : diffCls(up))}>
       {up && !hideSign ? '+' : ''}
-      {shown}%
+      {shown}{cfg.suffix ?? '%'}
     </span>
   );
 }

@@ -47,7 +47,8 @@ export interface SpaceMember {
   email: string;
   avatar?: string | null;
   role: string;
-  roleName?: string; 
+  roleName?: string;
+  hasConsoleAccess?: boolean;
   joinedAt?: string;
   status?: string;
   lastActive?: string | null;

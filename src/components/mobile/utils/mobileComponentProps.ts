@@ -83,6 +83,7 @@ export function mapEChartsRowsForMobile(
     valueField?: string;
     categoryField?: string;
     multiLineValueFields?: string[];
+    stackedBarValueFields?: string[];
     gaugeValue?: number;
     title?: string;
   } = {}
@@ -164,15 +165,18 @@ export function mapEChartsRowsForMobile(
   }
 
   const isHorizontalBar = chartType === 'horizontalBar';
+  const stackedBarField = chartType === 'stackedBar'
+    ? options.stackedBarValueFields?.find(Boolean)
+    : undefined;
   const displayType: MobileChartDisplayType =
     chartType === 'line' || chartType === 'multiLine' ? 'line' : 'bar';
 
   return {
     title: options.title,
-    displayType: isHorizontalBar || chartType === 'bar' ? 'bar' : displayType,
+    displayType: isHorizontalBar || chartType === 'bar' || chartType === 'stackedBar' ? 'bar' : displayType,
     data: rows.map((row) => ({
       label: readLabelField(row, nameField, categoryField, 'name'),
-      value: readNumericField(row, valueField) || readNumericField(row, 'value'),
+      value: readNumericField(row, stackedBarField || valueField) || readNumericField(row, 'value'),
     })),
   };
 }

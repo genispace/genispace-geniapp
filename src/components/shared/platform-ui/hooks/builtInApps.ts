@@ -104,6 +104,12 @@ export interface BuiltInApp {
   releaseChannel?: 'stable' | 'preview';
   /** Expanded iframe document base for this team's pinned version (manifest `iframeEntryTemplate`). */
   iframeEntryTemplate?: string | null;
+  /**
+   * Expanded iframe document base for the stable channel; present only while the server
+   * authorizes the preview channel. The Shell switches to this URL when exiting preview —
+   * `iframeEntryTemplate` is already expanded server-side, so the client cannot rewrite it.
+   */
+  stableIframeEntryTemplate?: string | null;
   /** Optional `sandbox` attribute override for the iframe (space-separated tokens). */
   iframeSandbox?: string | null;
   /** Extra allowed Shell origins for postMessage validation on the GeniApp side (manifest `allowedShellOrigins`). */

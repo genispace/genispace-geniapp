@@ -3878,6 +3878,7 @@ export const componentTypes: ComponentType[] = [
           },
           { label: t('echarts_chart.prop_types.chart_type.options.pie', 'Ring chart (Pie)'), value: 'pie' },
           { label: t('echarts_chart.prop_types.chart_type.options.bar', 'Bar chart'), value: 'bar' },
+          { label: t('echarts_chart.prop_types.chart_type.options.stacked_bar', 'Stacked bar chart'), value: 'stackedBar' },
           { label: t('echarts_chart.prop_types.chart_type.options.horizontal_bar', 'Horizontal bar chart'), value: 'horizontalBar' },
           { label: t('echarts_chart.prop_types.chart_type.options.treemap', 'Treemap'), value: 'treemap' },
           { label: t('echarts_chart.prop_types.chart_type.options.sankey', 'Sankey'), value: 'sankey' },
@@ -3908,6 +3909,12 @@ export const componentTypes: ComponentType[] = [
         type: 'string',
         label: t('echarts_chart.prop_types.value_field.label', 'Value Field'),
         defaultValue: 'value'
+      },
+      stackedBarValueFields: {
+        type: 'array',
+        label: t('echarts_chart.prop_types.stacked_bar_value_fields.label', 'Stacked bar series fields'),
+        description: t('echarts_chart.prop_types.stacked_bar_value_fields.description', 'Fields rendered as ordered stacked bar series'),
+        defaultValue: []
       },
       categoryField: {
         type: 'string',

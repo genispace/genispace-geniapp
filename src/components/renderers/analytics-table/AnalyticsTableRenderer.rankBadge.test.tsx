@@ -78,6 +78,12 @@ describe('AnalyticsTableRenderer rankBadge (#26)', () => {
     expect(screen.getByText('1')).toBeInTheDocument();
   });
 
+  it('centers the badge in the index column (comment 9280)', () => {
+    const { container } = renderTable({ rankBadge: { enabled: true, style: 'rosette', topN: 3 } });
+    const badge = container.querySelector('svg[data-rank-badge="rosette"]');
+    expect(badge?.parentElement?.className).toContain('justify-center');
+  });
+
   it('honors topN and the style variant', () => {
     const { container } = renderTable({ rankBadge: { enabled: true, style: 'star', topN: 1 } });
     const badges = container.querySelectorAll('svg[data-rank-badge="star"]');

@@ -94,6 +94,9 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
   }, [last, onChange, ticks, value]);
 
   const onKnobPointerDown = (side: 'min' | 'max') => (e: React.PointerEvent) => {
+    // Stop the press from bubbling to the track handler: when both thumbs sit on the same tick the
+    // track's "nearer thumb" rule would grab the wrong side
+    e.stopPropagation();
     dragSide.current = side;
     (e.target as HTMLElement).setPointerCapture(e.pointerId);
   };
@@ -102,7 +105,7 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
   };
   const onKnobPointerUp = () => { dragSide.current = null; };
   const onTrackPointerDown = (e: React.PointerEvent) => {
-    // Track click: move the nearer thumb
+    // Track press: move the nearer thumb and keep it captured so a press-and-drag works in one motion
     const el = trackRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -111,9 +114,13 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
     const dMin = Math.abs(index - minSnap.index);
     const dMax = Math.abs(index - maxSnap.index);
     dragSide.current = dMin <= dMax ? 'min' : 'max';
+    el.setPointerCapture(e.pointerId);
     moveToClientX(e.clientX);
-    dragSide.current = null;
   };
+  const onTrackPointerMove = (e: React.PointerEvent) => {
+    if (dragSide.current) moveToClientX(e.clientX);
+  };
+  const onTrackPointerUp = () => { dragSide.current = null; };
 
   const pct = (i: number) => `${(i / last) * 100}%`;
   const fillLeft = pct(minSnap.index);
@@ -132,6 +139,8 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
         <div
           ref={trackRef}
           onPointerDown={onTrackPointerDown}
+          onPointerMove={onTrackPointerMove}
+          onPointerUp={onTrackPointerUp}
           className="relative h-1.5 rounded-full bg-slate-200 dark:bg-neutral-700"
         >
           <div className="absolute top-0 h-full rounded-full bg-indigo-500" style={{ left: fillLeft, width: fillWidth }} />
@@ -156,7 +165,9 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
                   else onChange({ ...value, max: tickIndexToValue(Math.max(next, minSnap.index), 'max', ticks) });
                 }}
                 className={cn(
+                  // 16px visual knob with a 40px invisible touch ring: finger-sized drag target on mobile
                   'absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 border-indigo-500 bg-white shadow touch-none dark:bg-neutral-900',
+                  'before:absolute before:-inset-3 before:content-[""]',
                   exact && side === 'max' && 'shadow-[0_0_0_3px_rgba(108,92,231,.25)]',
                 )}
                 style={{ left: pct(snap.index) }}

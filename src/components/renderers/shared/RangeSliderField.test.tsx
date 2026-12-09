@@ -48,6 +48,11 @@ describe('RangeSliderField thumb dragging', () => {
     expect(screen.getByLabelText('Qty min').className).toContain('before:-inset-3');
   });
 
+  it('track is inset from the screen edges (mobile edge-swipe guard)', () => {
+    const { track } = setup({ min: null, max: null });
+    expect(track.parentElement!.className).toContain('px-8');
+  });
+
   it('track press grabs the nearer thumb and keeps dragging until pointerup', () => {
     const { onChange, track } = setup({ min: null, max: null });
     pointer(track, 'pointerdown', 600); // tick 6, tie -> min

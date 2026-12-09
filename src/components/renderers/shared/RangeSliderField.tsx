@@ -135,7 +135,7 @@ const RangeSliderField: React.FC<RangeSliderFieldProps> = ({
         )}
       </div>
 
-      <div className="mt-3 px-1">
+      <div className="mt-3 px-8">{/* px-8: keep the end thumbs clear of the mobile edge-swipe (back gesture) zone */}
         <div
           ref={trackRef}
           onPointerDown={onTrackPointerDown}

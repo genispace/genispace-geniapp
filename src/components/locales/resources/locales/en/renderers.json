@@ -611,7 +611,16 @@
       "color": "Color",
       "name": "Name",
       "yoy": "YoY"
-    }
+    },
+    "quick_filter": "Quick Filter",
+    "quick_filter_clear": "Clear quick filter",
+    "quick_filter_by": "Filter by quantity (pcs) · range slider + custom input",
+    "quick_filter_metric": "Qty",
+    "quick_filter_unit": "pcs",
+    "quick_filter_placeholder": "Any",
+    "qty_zero_note": "(no sales)",
+    "reset": "Reset",
+    "apply": "Apply"
   },
   "filter_panel": {
     "filter": "Filter",
@@ -642,7 +651,9 @@
     "select_all": "Select all",
     "clear": "Clear",
     "history_done": "Done",
-    "history_delete": "Delete"
+    "history_delete": "Delete",
+    "range_zero_note": "(no sales)",
+    "range_unbounded": "Any"
   },
   "metric_carousel": {
     "swipe_hint": "← Swipe to see all →"

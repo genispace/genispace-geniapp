@@ -28,6 +28,16 @@ export type ReportValueFormat =
   | 'percent1' // 12.3%
   | 'plain'; // raw value passthrough
 
+/** Summary card sub-line (req-1109 #20): small text under the main value (e.g. U units / # SKU count). */
+export interface SummaryCardSub {
+  /** Field the sub-line reads (must exist in the summary datasource output). */
+  field: string;
+  /** Bold prefix symbol (e.g. 'U' / '#'); the following number is formatted via format. */
+  prefix?: string;
+  /** Defaults to 'number'. */
+  format?: ReportValueFormat;
+}
+
 /** One summary KPI card; reads a single field off the summary row. */
 export interface SummaryCardConfig {
   key?: string;
@@ -40,6 +50,8 @@ export interface SummaryCardConfig {
   color?: 'indigo' | 'emerald' | 'amber' | 'rose' | 'slate';
   /** Per-card visibility rule (e.g. hide the discount card for store managers via role/app rules). */
   visibleWhen?: VisibleWhen;
+  /** req-1109 #20: sub-line under the main value (units / SKU# etc.); "—" when empty. */
+  subs?: SummaryCardSub[];
 }
 
 /**
@@ -300,6 +312,44 @@ export interface ProductReportConfig {
    *  second line under each table column title (same wrap-aggregate pattern as totalRow, slot moved
    *  from footer to header). Keyed by dimension key; only tabs with an entry fetch and render. */
   topSummary?: { entries: Record<string, TopSummaryEntry> };
+
+  /** req-1109 #21: leading "#" row index (shown in table and list views; 1-based continuous,
+   *  accumulated across pages, renumbered after sorting; quick-filter results also restart at 1;
+   *  the total row shows "—"). */
+  showRowIndex?: boolean;
+
+  /** req-1109 #28: enable the sticky total row on the primary (product) tab (sticky tfoot, same
+   *  mechanism as the dimension total row). Data comes from the summaryDataSourceConfig single row
+   *  (sales_amt/sales_qty/stock aliases + sku_count); the product cell shows "Total · #sku_count"
+   *  (SKU# = number of hit products); with the quick filter active it automatically totals the hits. */
+  showPrimaryTotalRow?: boolean;
+
+  /** req-1109 #22: quick filter (slow-mover range ruler). Entry pill shows on the primary (product)
+   *  tab toolbar only; applying injects the qty range into the list and summary datasources
+   *  (minParam/maxParam, empty string = unbounded). */
+  quickFilter?: QuickFilterConfig;
+}
+
+/** Quick filter (range ruler) config: the control body is the shared RangeSliderField;
+ *  ticks/texts are configurable. */
+export interface QuickFilterConfig {
+  /** Default false (no entry rendered when the config exists but is not enabled). */
+  enabled?: boolean;
+  /** Pill and sheet title (default: Quick Filter). */
+  label?: BilingualText;
+  /** Metric name (default: Qty). */
+  metricLabel?: BilingualText;
+  /** Unit (default: pcs). */
+  unit?: BilingualText;
+  /** Input placeholder (default: Any). */
+  inputPlaceholder?: BilingualText;
+  /** Sheet footer hint text. */
+  hint?: BilingualText;
+  /** Tick labels, default 13 ticks ['<0','0',...,'10','>10']. */
+  ticks?: string[];
+  /** Low-bound param name (default qtyMin) and high-bound param name (default qtyMax). */
+  minParam?: string;
+  maxParam?: string;
 }
 
 /** One subtitle item: `field` is the column dataIndex the value renders under; `valueField` picks

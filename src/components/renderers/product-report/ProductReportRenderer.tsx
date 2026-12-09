@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } 
 import { useTranslation } from 'react-i18next';
 import { cn } from '@genispace/shared-utils';
 import { Skeleton } from '../../skeleton';
-import { ChevronUp, ChevronDown, BarChart3, Table as TableIcon } from 'lucide-react';
+import { ChevronUp, ChevronDown, BarChart3, Table as TableIcon, Filter as FilterIcon, X as XIcon } from 'lucide-react';
 import type { DatabaseDataSourceConfig } from '@/types/databaseDataSource';
 import type { ComponentParameterConfig } from '@/types/parameters';
 import { useComponentCommunication } from '@/hooks/useComponentCommunication';
@@ -15,12 +15,22 @@ import type {
   ReportColumn,
   DimensionConfig,
   SummaryCardConfig,
+  SummaryCardSub,
   TopSummaryEntry,
 } from '@/types/productReport';
+import RangeSliderField from '../shared/RangeSliderField';
+import {
+  buildRangeChipText,
+  isRangeEmpty,
+  normalizeRange,
+  rangeToParams,
+  type RangeValue,
+} from '../shared/rangeSliderUtils';
 import { renderReportCell, resolveFieldByLang, formatReportValue, ReportCard } from '../product-detail/productCellRender';
 import { useMobileViewport } from '@/hooks/useMobileViewport';
 import { useMobileFlowLayout } from '@/mobile/mobileFlowLayoutContext';
 import { useStickyHeaderClone } from '../shared/useStickyHeaderClone';
+import { useStickyFooterClone } from '../shared/useStickyFooterClone';
 import { evaluateVisibleWhen } from '@/utils/visibleWhen';
 import { useVisibleWhenContext } from '@/hooks/useVisibleWhenContext';
 
@@ -98,6 +108,21 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
   const showQuickScope =
     quickScopePills.length > 0 && evaluateVisibleWhen(quickScope?.visibleWhen, visibleWhenCtx);
   const filterKeys = useMemo(() => cfg.filterKeys ?? [], [cfg]);
+  // req-1109 #22 quick filter (slow-mover range ruler): entry shows on the primary (product) tab
+  // toolbar only; applying injects the qty range into the list and summary datasources
+  // (qtyMin/qtyMax, empty string = unbounded), so KPI cards and the sticky total row follow the hits.
+  const quickFilter = cfg.quickFilter;
+  const quickFilterEnabled = quickFilter?.enabled === true;
+  const [qfOpen, setQfOpen] = useState(false);
+  const [qtyRange, setQtyRange] = useState<RangeValue | null>(null); // applied range (null = unfiltered)
+  const [qfDraft, setQfDraft] = useState<RangeValue>({ min: null, max: null }); // sheet draft
+  const qfMinParam = quickFilter?.minParam ?? 'qtyMin';
+  const qfMaxParam = quickFilter?.maxParam ?? 'qtyMax';
+  const qfParams = useMemo(
+    () => (qtyRange ? rangeToParams(qtyRange, qfMinParam, qfMaxParam) : {}),
+    [qtyRange, qfMinParam, qfMaxParam],
+  );
+  const qtySig = qtyRange ? `${qtyRange.min ?? ''}~${qtyRange.max ?? ''}` : '';
   const enabledViews = cfg.enabledViews ?? ['list', 'table'];
   const filterComponentId = cfg.filterComponentId ?? '';
   const primaryKeyField = cfg.primaryKeyField ?? 'plu';
@@ -191,7 +216,7 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
   // Adjusting state during render (React's documented pattern) resets page BEFORE the row fetch fires, so
   // we never fetch page N of a freshly-changed dataset and then bounce back to page 1.
   const dateKey = dateKeys.map(k => String(comm.getCurrentParameter(k) ?? '')).join('|');
-  const displaySig = `${filterKeyHash}|${primaryKey}|${subTabKey ?? ''}|${scopeKey}|${dateKey}`;
+  const displaySig = `${filterKeyHash}|${primaryKey}|${subTabKey ?? ''}|${scopeKey}|${dateKey}|${qtySig}`;
   const sortSig = `${sortKey}|${sortAsc}`;
   // Sort debounce (task #104): a header click flips the arrow and blanks the table to the skeleton
   // SAME FRAME (tableSig below), but the request params wait SORT_DEBOUNCE_MS — a click burst
@@ -212,7 +237,7 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
   }
   // resetSig rides the DEBOUNCED sort: the page-1 reset lands in the same render as the sort-param
   // change, so the debounce settle fires a single query (new sort + page 1) — never a stale-sort one.
-  const resetSig = `${filterKeyHash}|${primaryKey}|${subTabKey ?? ''}|${debouncedSort.key}|${debouncedSort.asc}|${scopeKey}|${dateKey}`;
+  const resetSig = `${filterKeyHash}|${primaryKey}|${subTabKey ?? ''}|${debouncedSort.key}|${debouncedSort.asc}|${scopeKey}|${dateKey}|${qtySig}`;
   const [pageResetSig, setPageResetSig] = useState(resetSig);
   if (resetSig !== pageResetSig) {
     setPageResetSig(resetSig);
@@ -248,17 +273,18 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
     () => ({
       ...filterVals,
       ...scopeExtra,
+      ...qfParams,
       ...(isPrimary ? {} : { dimension, groupBy }),
       sortField,
       sortDir,
       page,
       limit: pageSize,
     }),
-    [filterKeyHash, isPrimary, dimension, groupBy, sortField, sortDir, page, pageSize, scopeKey, scopeParam, showQuickScope],
+    [filterKeyHash, isPrimary, dimension, groupBy, sortField, sortDir, page, pageSize, scopeKey, scopeParam, showQuickScope, qfParams],
   );
   const summaryExtra = useMemo(
-    () => ({ ...filterVals, ...scopeExtra }),
-    [filterKeyHash, scopeKey, scopeParam, showQuickScope],
+    () => ({ ...filterVals, ...scopeExtra, ...qfParams }),
+    [filterKeyHash, scopeKey, scopeParam, showQuickScope, qfParams],
   );
 
   // total = true COUNT(*) across all pages (endpoint pagination.total); rawRows is the current page only.
@@ -441,9 +467,34 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
     const vis = (d?.subTabs ?? []).filter(s => evaluateVisibleWhen(s.visibleWhen, visibleWhenCtx));
     const nextSub = (vis.find(s => s.key === d?.defaultSubTab) ?? vis[0])?.key;
     pushTabHistory({ primaryKey: k, subTabKey: nextSub });
+    // req-1109 #22: the quick filter serves the product tab only — auto-clear on switching to a
+    // dimension tab (the entry hides at the same time).
+    if (d && d.source !== 'primary' && qtyRange) setQtyRange(null);
     setPrimaryKey(k);
     setSubTabKey(nextSub);
   };
+
+  // req-1109 #22 quick filter handlers: apply (normalize; empty range = clear), clear, open the
+  // sheet (draft echoes the applied value).
+  const applyQuickFilter = () => {
+    const norm = normalizeRange(qfDraft);
+    setQtyRange(isRangeEmpty(norm) ? null : norm);
+    setQfOpen(false);
+  };
+  const clearQuickFilter = () => {
+    setQtyRange(null);
+    setQfDraft({ min: null, max: null });
+  };
+  const openQuickFilter = () => {
+    setQfDraft(qtyRange ?? { min: null, max: null });
+    setQfOpen(true);
+  };
+  const qfLabel = quickFilter?.label ? resolveBilingualText(quickFilter.label, language) : t('product_report.quick_filter', 'Quick Filter');
+  const qfMetric = quickFilter?.metricLabel ? resolveBilingualText(quickFilter.metricLabel, language) : t('product_report.quick_filter_metric', 'Qty');
+  const qfUnit = quickFilter?.unit ? resolveBilingualText(quickFilter.unit, language) : t('product_report.quick_filter_unit', 'pcs');
+  const qfPlaceholder = quickFilter?.inputPlaceholder ? resolveBilingualText(quickFilter.inputPlaceholder, language) : t('product_report.quick_filter_placeholder', 'Any');
+  // No default footer hint (comment 9274): the ruler is self-explanatory; config may still set one
+  const qfHint = quickFilter?.hint ? resolveBilingualText(quickFilter.hint, language) : undefined;
 
   const handleSubTabChange = (k: string) => {
     pushTabHistory({ primaryKey, subTabKey: k });
@@ -543,6 +594,19 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
     : widthedColumns;
   const showViewToggle = enabledViews.length > 1;
 
+  // req-1109 #28: primary (product) tab sticky total row — reuses the summary single row (with
+  // sales_amt/sales_qty/stock aliases and sku_count); the product cell shows "Total · #hit-count".
+  // When the quick filter is active summaryExtra already carries the range params, so this row
+  // automatically totals the hits.
+  const showPrimaryFooter = isPrimary && cfg.showPrimaryTotalRow === true;
+  const reportFooterRow = isPrimary ? (showPrimaryFooter ? summary : undefined) : totalRow;
+  const reportFooterLabel = isPrimary
+    ? `Total · #${summary?.sku_count ?? '—'}`
+    : resolveBilingualText(cfg.totalRowLabel, language) || t('product_report.total', 'Total');
+  // req-1109 #21: leading "#" row-index column (table and list views; continuous numbering,
+  // renumbered after sorting, "—" on the total row).
+  const showRowIndex = cfg.showRowIndex === true;
+
   return (
     <div className="space-y-3">
       {title && <h2 className="font-semibold text-slate-900 dark:text-neutral-100" style={{ fontSize: titleFs }}>{title}</h2>}
@@ -555,6 +619,7 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
               key={c.key ?? c.field ?? i}
               label={resolveBilingualText(c.label, language)}
               value={formatSummary(summary, c)}
+              subs={(c.subs ?? []).map(s => ({ prefix: s.prefix, field: s.field, text: formatSummarySub(summary, s) }))}
               color={c.color}
               labelFontSize={labelFs}
               valueFontSize={valueFs}
@@ -619,6 +684,33 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
         )}
       </div>
 
+      {isPrimary && quickFilterEnabled && (
+        // req-1109 #22 toolbar entry: white pill styled like the filter button; once applied the
+        // pill becomes the active-condition chip (click ✕ to clear).
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={openQuickFilter}
+            className={cn('inline-flex items-center gap-1 rounded-full border bg-white dark:bg-neutral-900 px-3 py-1.5 shadow-sm transition-colors',
+              qtyRange ? 'border-indigo-300 text-indigo-600 dark:border-indigo-700 dark:text-indigo-300' : 'border-slate-200 text-slate-600 dark:border-neutral-700 dark:text-neutral-300')}
+            style={{ fontSize: badgeFs }}
+          >
+            <FilterIcon className="h-3 w-3" />
+            {qtyRange ? `${qfLabel} · ${buildRangeChipText(qtyRange, { metricLabel: qfMetric })}` : `${qfLabel} ⌄`}
+            {qtyRange && (
+              <span
+                role="button"
+                aria-label={t('product_report.quick_filter_clear', 'Clear quick filter')}
+                className="ml-0.5 inline-flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-neutral-200"
+                onClick={(e) => { e.stopPropagation(); clearQuickFilter(); }}
+              >
+                <XIcon className="h-3 w-3" />
+              </span>
+            )}
+          </button>
+        </div>
+      )}
+
       {showItemCount && (
         <div className="flex items-center justify-between">
           <span className={isMobileFlow ? 'flex-shrink-0 whitespace-nowrap text-slate-400 dark:text-neutral-500' : 'text-slate-400 dark:text-neutral-500'} style={{ fontSize: labelFs }}>{t('product_report.item_count', '{{count}} items', { count })}</span>
@@ -643,13 +735,21 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
       ) : viewMode === 'list' && cardLayout ? (
         <div ref={scrollRef} className="space-y-2 pr-0.5">
           {view.map((row, i) => (
-            <ReportCard key={String(row[keyField] ?? i)} layout={cardLayout} row={row} language={language} hiddenFields={hiddenFields} onClick={() => onRowClick(row)} />
+            <div key={String(row[keyField] ?? i)} className="flex items-start gap-2">
+              {showRowIndex && (
+                <span className="w-5 shrink-0 pt-4 text-right text-[11px] text-slate-400 dark:text-neutral-500" style={{ fontVariantNumeric: 'tabular-nums' }}>{i + 1}</span>
+              )}
+              <div className="min-w-0 flex-1">
+                <ReportCard layout={cardLayout} row={row} language={language} hiddenFields={hiddenFields} onClick={() => onRowClick(row)} />
+              </div>
+            </div>
           ))}
         </div>
       ) : columns.length > 0 ? (
         <ReportTable columns={columns} rows={view} language={language} keyField={keyField} onRowClick={onRowClick} rowClickColumn={isPrimary ? undefined : 'label'} scrollRef={scrollRef} cellFontSize={cellFs} stickyHeader={stickyHeader}
           headerSub={headerSub}
-          footerRow={totalRow} footerLabel={resolveBilingualText(cfg.totalRowLabel, language) || t('product_report.total', 'Total')}
+          showRowIndex={showRowIndex}
+          footerRow={reportFooterRow} footerLabel={reportFooterLabel}
           sort={sortOptions.length > 0 ? { fields: sortOptions.map(o => o.field).filter(Boolean), field: uiSortField, asc: sortAsc, onToggle: handleSortField } : undefined} />
       ) : (
         <EmptyState />
@@ -678,6 +778,53 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
           </button>
         </div>
       )}
+
+      {qfOpen && (
+        // req-1109 #22 bottom sheet: range ruler + custom inputs; no summary block inside the sheet.
+        <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label={qfLabel}>
+          <div className="absolute inset-0 bg-black/40" onClick={() => setQfOpen(false)} />
+          <div className="absolute inset-x-0 bottom-0 mx-auto w-full max-w-lg rounded-t-2xl bg-white dark:bg-neutral-900 px-4 pb-6 pt-2 shadow-xl">
+            <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-slate-200 dark:bg-neutral-700" />
+            <div className="mb-1 flex items-center justify-between">
+              <span className="font-semibold text-slate-900 dark:text-neutral-100" style={{ fontSize: titleFs }}>{qfLabel}</span>
+              <button type="button" aria-label="close" className="text-slate-400 hover:text-slate-600 dark:hover:text-neutral-200" onClick={() => setQfOpen(false)}>
+                <XIcon className="h-4 w-4" />
+              </button>
+            </div>
+            <div className="mb-3 text-slate-500 dark:text-neutral-400" style={{ fontSize: labelFs }}>
+              {t('product_report.quick_filter_by', 'Filter by qty (pcs) · range ruler + custom input')}
+            </div>
+            <RangeSliderField
+              value={qfDraft}
+              onChange={setQfDraft}
+              ticks={quickFilter?.ticks}
+              metricLabel={qfMetric}
+              unit={qfUnit}
+              zeroNote={t('product_report.qty_zero_note', '(no sales)')}
+              inputPlaceholder={qfPlaceholder}
+              hint={qfHint}
+            />
+            <div className="mt-4 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setQfDraft({ min: null, max: null })}
+                className="flex-1 rounded-xl border border-slate-200 py-2 text-slate-600 transition-colors hover:bg-slate-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
+                style={{ fontSize: labelFs }}
+              >
+                {t('product_report.reset', 'Reset')}
+              </button>
+              <button
+                type="button"
+                onClick={applyQuickFilter}
+                className="flex-1 rounded-xl bg-indigo-500 py-2 text-white transition-colors hover:bg-indigo-600"
+                style={{ fontSize: labelFs }}
+              >
+                {t('product_report.apply', 'Apply')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -685,6 +832,14 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
 function formatSummary(summary: Record<string, unknown> | undefined, c: SummaryCardConfig): string {
   if (!summary) return '—';
   return formatReportValue(summary[c.field], c.format, summary[c.currencyField ?? 'currency']);
+}
+
+/** req-1109 #20 sub-line value: "—" when empty (no misleading 0 placeholder); number format by default. */
+function formatSummarySub(summary: Record<string, unknown> | undefined, s: SummaryCardSub): string {
+  if (!summary) return '—';
+  const v = summary[s.field];
+  if (v == null || v === '') return '—';
+  return formatReportValue(v, s.format ?? 'number', summary.currency);
 }
 
 /** TopN header-subtitle value formatting: reuses formatReportValue; 'trend' renders a signed %
@@ -706,7 +861,7 @@ const DOT_CLASS: Record<string, string> = {
   indigo: 'bg-indigo-400', emerald: 'bg-emerald-400', amber: 'bg-amber-400', rose: 'bg-rose-400', slate: 'bg-slate-400',
 };
 
-function SummaryCard({ label, value, color, labelFontSize, valueFontSize }: { label: string; value: string; color?: string; labelFontSize: number; valueFontSize: number }) {
+function SummaryCard({ label, value, subs, color, labelFontSize, valueFontSize }: { label: string; value: string; subs?: { prefix?: string; field: string; text: string }[]; color?: string; labelFontSize: number; valueFontSize: number }) {
   const dot = DOT_CLASS[color ?? 'indigo'] ?? DOT_CLASS.indigo;
   return (
     <div className="rounded-xl border border-slate-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 p-3 shadow-sm">
@@ -714,6 +869,11 @@ function SummaryCard({ label, value, color, labelFontSize, valueFontSize }: { la
         <span className={cn('h-1.5 w-1.5 rounded-full', dot)} />{label}
       </div>
       <div className="mt-1.5 text-slate-900 dark:text-neutral-100" style={{ fontSize: valueFontSize, fontWeight: 600 }}>{value}</div>
+      {subs?.map((s) => (
+        <div key={s.field} className="mt-0.5 text-slate-400 dark:text-neutral-500" style={{ fontSize: Math.max(labelFontSize - 2, 9), fontVariantNumeric: 'tabular-nums' }}>
+          {s.prefix && <b className="mr-0.5 text-slate-500 dark:text-neutral-400">{s.prefix}</b>}{s.text}
+        </div>
+      ))}
     </div>
   );
 }
@@ -759,7 +919,7 @@ const colWidthStyle = (c: ReportColumn): React.CSSProperties | undefined =>
       }
     : undefined;
 
-function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickColumn, scrollRef, cellFontSize, stickyHeader, sort, headerSub, footerRow, footerLabel }: {
+function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickColumn, scrollRef, cellFontSize, stickyHeader, sort, headerSub, footerRow, footerLabel, showRowIndex }: {
   columns: ReportColumn[];
   rows: Record<string, unknown>[];
   language: string;
@@ -778,21 +938,38 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
   /** Pinned footer total row (from a separate single-row datasource); label goes in the name column. */
   footerRow?: Record<string, unknown>;
   footerLabel?: string;
+  /** req-1109 #21: leading "#" row index (1-based continuous, accumulated across pages, renumbered
+   * after sorting; the total row shows "—"). */
+  showRowIndex?: boolean;
 }) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const footerOverlayRef = useRef<HTMLDivElement | null>(null);
   // Re-clone when the header content (columns/language/font/sort indicator) changes; row-width
   // drift is handled by the hook's ResizeObserver. headerSub values join the key — the subtitle
   // makes the thead one line taller, so a value change must trigger a re-clone.
-  const cloneKey = `${language}|${cellFontSize}|${columns.map(c => c.dataIndex).join(',')}|${sort?.field ?? ''}|${sort?.asc ?? ''}|${headerSub ? `${headerSub.prefix ?? ''}~${columns.map(c => headerSub.values[c.dataIndex] ?? '').join(',')}` : ''}`;
+  const cloneKey = `${language}|${cellFontSize}|${showRowIndex ? 'ri' : ''}|${columns.map(c => c.dataIndex).join(',')}|${sort?.field ?? ''}|${sort?.asc ?? ''}|${headerSub ? `${headerSub.prefix ?? ''}~${columns.map(c => headerSub.values[c.dataIndex] ?? '').join(',')}` : ''}`;
   useStickyHeaderClone({ enabled: !!stickyHeader, overlayRef, cloneKey });
+  // Footer clone re-clones when the total VALUES change (the clone is a DOM snapshot, not live).
+  const footerCloneKey = `${cloneKey}|${footerLabel ?? ''}|${footerRow ? columns.map(c => String(footerRow[c.dataIndex] ?? '')).join(',') : ''}`;
+  useStickyFooterClone({ enabled: !!footerRow, overlayRef: footerOverlayRef, cloneKey: footerCloneKey });
   return (
-    <div className={cn('rounded-2xl border border-slate-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm', stickyHeader ? 'overflow-visible' : 'overflow-hidden')}>
+    // overflow must stay visible whenever a sticky header/footer overlay needs to pin against
+    // the page scrollport; the inner wrapper still clips the table body to the rounded card.
+    <div className={cn('rounded-2xl border border-slate-100 dark:border-neutral-800 bg-white dark:bg-neutral-900 shadow-sm', (stickyHeader || footerRow) ? 'overflow-visible' : 'overflow-hidden')}>
       {stickyHeader && <div ref={overlayRef} aria-hidden className="rounded-t-2xl" />}
       <div className="overflow-hidden rounded-2xl">
+      {/* req-1109 #28: the total row pins to the PAGE scrollport bottom via a sticky clone
+          overlay below the table (useStickyFooterClone) — the horizontal scroller cannot host
+          a page-level sticky footer itself, and a bounded inner scroll box left the pinned
+          footer below the fold. Short lists: the clone rests at its natural position right
+          after the last row. */}
       <div ref={scrollRef} className="overflow-x-auto">
         <table className="w-full" style={{ fontSize: cellFontSize }}>
           <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-neutral-800">
             <tr>
+              {showRowIndex && (
+                <th className="whitespace-nowrap px-1.5 py-2.5 text-center font-normal text-slate-400 dark:text-neutral-500" style={{ width: 28 }}>#</th>
+              )}
               {columns.map((c, i) => {
                 const sortable = !!sort && sort.fields.includes(c.dataIndex);
                 const sortActive = sortable && sort!.field === c.dataIndex;
@@ -828,6 +1005,9 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                 onClick={rowClickColumn ? undefined : () => onRowClick(row)}
                 className={cn('border-t border-slate-100 dark:border-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-800/60', !rowClickColumn && 'cursor-pointer')}
               >
+                {showRowIndex && (
+                  <td className="px-1.5 py-2.5 text-center text-slate-400 dark:text-neutral-500" style={{ fontVariantNumeric: 'tabular-nums' }}>{ri + 1}</td>
+                )}
                 {columns.map((c, ci) => {
                   const cellClickable = rowClickColumn != null && c.dataIndex === rowClickColumn;
                   return (
@@ -845,8 +1025,11 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
             ))}
           </tbody>
           {footerRow && (
-            <tfoot className="sticky bottom-0 z-10">
+            // Pinning is handled by the sticky clone overlay below the card; this real tfoot
+            // supplies layout widths and gets visibility:hidden while the clone is active.
+            <tfoot>
               <tr className="border-t-2 border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 font-semibold">
+                {showRowIndex && <td className="px-1.5 py-2.5 text-center text-slate-400 dark:text-neutral-500">—</td>}
                 {columns.map((c, ci) => {
                   // The footer label sits in the name column (rowClickColumn on dimension tabs, else col 0).
                   const isLabelCell = rowClickColumn != null ? c.dataIndex === rowClickColumn : ci === 0;
@@ -866,6 +1049,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
         </table>
       </div>
       </div>
+      {footerRow && <div ref={footerOverlayRef} aria-hidden className="rounded-b-2xl" />}
     </div>
   );
 }

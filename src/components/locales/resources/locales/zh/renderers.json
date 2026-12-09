@@ -597,7 +597,16 @@
       "color": "颜色",
       "name": "名称",
       "yoy": "同比"
-    }
+    },
+    "quick_filter": "快速筛选",
+    "quick_filter_clear": "清除快速筛选",
+    "quick_filter_by": "按销量筛选（件）· 区间尺 + 自定义输入",
+    "quick_filter_metric": "销量",
+    "quick_filter_unit": "件",
+    "quick_filter_placeholder": "不限",
+    "qty_zero_note": "（无销售）",
+    "reset": "重置",
+    "apply": "应用筛选"
   },
   "filter_panel": {
     "filter": "筛选",
@@ -628,7 +637,9 @@
     "select_all": "全选",
     "clear": "清空",
     "history_done": "完成",
-    "history_delete": "删除"
+    "history_delete": "删除",
+    "range_zero_note": "（无销售）",
+    "range_unbounded": "不限"
   },
   "metric_carousel": {
     "swipe_hint": "← 左右滑动查看全部 →"

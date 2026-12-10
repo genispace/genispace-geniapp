@@ -952,6 +952,13 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
   // Footer clone re-clones when the total VALUES change (the clone is a DOM snapshot, not live).
   const footerCloneKey = `${cloneKey}|${footerLabel ?? ''}|${footerRow ? columns.map(c => String(footerRow[c.dataIndex] ?? '')).join(',') : ''}`;
   useStickyFooterClone({ enabled: !!footerRow, overlayRef: footerOverlayRef, cloneKey: footerCloneKey });
+  // req-1109 #21 follow-up (comment 9443): freeze the "#" index column too — it sticks at left:0
+  // and the frozen first data column shifts right by the index column's width (digits-based, same
+  // heuristic as AnalyticsTable's frozen index: 12px padding + 8px per digit, floor 28px).
+  const indexColWidth = showRowIndex ? Math.max(28, 12 + String(rows.length).length * 8) : 0;
+  const indexColStyle: React.CSSProperties = { width: indexColWidth, minWidth: indexColWidth };
+  const frozenOffset = (c: ReportColumn): React.CSSProperties | undefined =>
+    c.frozen ? { left: showRowIndex ? indexColWidth : 0 } : undefined;
   return (
     // overflow must stay visible whenever a sticky header/footer overlay needs to pin against
     // the page scrollport; the inner wrapper still clips the table body to the rounded card.
@@ -968,7 +975,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
           <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-neutral-800">
             <tr>
               {showRowIndex && (
-                <th className="whitespace-nowrap px-1.5 py-2.5 text-center font-normal text-slate-400 dark:text-neutral-500" style={{ width: 28 }}>#</th>
+                <th className="sticky left-0 z-20 whitespace-nowrap bg-slate-50 px-1.5 py-2.5 text-center font-normal text-slate-400 dark:bg-neutral-800 dark:text-neutral-500" style={indexColStyle}>#</th>
               )}
               {columns.map((c, i) => {
                 const sortable = !!sort && sort.fields.includes(c.dataIndex);
@@ -979,7 +986,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                     onClick={sortable ? () => sort!.onToggle(c.dataIndex) : undefined}
                     className={cn('whitespace-nowrap px-3 py-2.5 font-normal text-slate-500 dark:text-neutral-400', c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'text-right', c.frozen && 'sticky left-0 z-20 bg-slate-50 dark:bg-neutral-800',
                       sortable && 'cursor-pointer select-none hover:text-slate-700 dark:hover:text-neutral-200', sortActive && 'text-indigo-600 dark:text-indigo-300')}
-                    style={colWidthStyle(c)}
+                    style={{ ...colWidthStyle(c), ...frozenOffset(c) }}
                   >
                     <span className="inline-flex items-center gap-0.5">
                       {resolveBilingualText(c.title, language)}
@@ -1006,7 +1013,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                 className={cn('border-t border-slate-100 dark:border-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-800/60', !rowClickColumn && 'cursor-pointer')}
               >
                 {showRowIndex && (
-                  <td className="px-1.5 py-2.5 text-center text-slate-400 dark:text-neutral-500" style={{ fontVariantNumeric: 'tabular-nums' }}>{ri + 1}</td>
+                  <td className="sticky left-0 bg-white px-1.5 py-2.5 text-center text-slate-400 dark:bg-neutral-900 dark:text-neutral-500" style={{ ...indexColStyle, fontVariantNumeric: 'tabular-nums' }}>{ri + 1}</td>
                 )}
                 {columns.map((c, ci) => {
                   const cellClickable = rowClickColumn != null && c.dataIndex === rowClickColumn;
@@ -1015,7 +1022,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                       key={ci}
                       onClick={cellClickable ? () => onRowClick(row) : undefined}
                       className={cn('px-3 py-2.5', c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'whitespace-nowrap text-right', c.frozen && 'sticky left-0 bg-white dark:bg-neutral-900', cellClickable && 'cursor-pointer')}
-                      style={colWidthStyle(c)}
+                      style={{ ...colWidthStyle(c), ...frozenOffset(c) }}
                     >
                       {renderReportCell(c, row, language)}
                     </td>
@@ -1029,7 +1036,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
             // supplies layout widths and gets visibility:hidden while the clone is active.
             <tfoot>
               <tr className="border-t-2 border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 font-semibold">
-                {showRowIndex && <td className="px-1.5 py-2.5 text-center text-slate-400 dark:text-neutral-500">—</td>}
+                {showRowIndex && <td className="sticky left-0 z-20 bg-slate-50 px-1.5 py-2.5 text-center text-slate-400 dark:bg-neutral-800 dark:text-neutral-500" style={indexColStyle}>—</td>}
                 {columns.map((c, ci) => {
                   // The footer label sits in the name column (rowClickColumn on dimension tabs, else col 0).
                   const isLabelCell = rowClickColumn != null ? c.dataIndex === rowClickColumn : ci === 0;
@@ -1037,7 +1044,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                     <td
                       key={ci}
                       className={cn('px-3 py-2.5', c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'whitespace-nowrap text-right', c.frozen && 'sticky left-0 z-20 bg-slate-50 dark:bg-neutral-800')}
-                      style={colWidthStyle(c)}
+                      style={{ ...colWidthStyle(c), ...frozenOffset(c) }}
                     >
                       {isLabelCell ? (footerLabel ?? '') : renderReportCell(c, footerRow, language)}
                     </td>

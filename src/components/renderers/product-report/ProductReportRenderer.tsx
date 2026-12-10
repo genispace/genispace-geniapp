@@ -952,11 +952,13 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
   // Footer clone re-clones when the total VALUES change (the clone is a DOM snapshot, not live).
   const footerCloneKey = `${cloneKey}|${footerLabel ?? ''}|${footerRow ? columns.map(c => String(footerRow[c.dataIndex] ?? '')).join(',') : ''}`;
   useStickyFooterClone({ enabled: !!footerRow, overlayRef: footerOverlayRef, cloneKey: footerCloneKey });
-  // req-1109 #21 follow-up (comments 9443/9464): freeze the "#" index column too — it sticks at
-  // left:0 and the frozen first data column shifts right by the index column's width. Width is
-  // digits-based and snug (comment 9464: narrower, like the sales table's index): px-1 padding
-  // (8px) + ~0.55em per digit, floor 24px; width+minWidth+maxWidth pins it so table-layout:auto
-  // free-space distribution cannot stretch it (same pinning as AnalyticsTable's index).
+  // req-1109 #21 follow-up (comments 9443/9464/9493): freeze the "#" index column too — it sticks
+  // at left:0 and the frozen first data column shifts right by the index column's width. Width is
+  // digits-based and snug: px-1 padding (8px) + ~0.55em per digit, floor 24px, sized from the
+  // LOADED row count (a 420-row list reserves 3-digit width even for row 1 — comment 9493);
+  // width+minWidth+maxWidth pins it so table-layout:auto free-space distribution cannot stretch
+  // it. Cells are right-aligned so the digit always hugs the name column — the per-digit slack
+  // lands on the column's left side and the index↔name gap stays constant for every row.
   const indexColWidth = showRowIndex ? Math.max(24, 8 + String(rows.length).length * Math.ceil(cellFontSize * 0.55)) : 0;
   const indexColStyle: React.CSSProperties = { width: indexColWidth, minWidth: indexColWidth, maxWidth: indexColWidth };
   // Comment 9474: with the index column shown, the first data column drops to pl-1.5 so the
@@ -980,7 +982,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
           <thead className="sticky top-0 z-10 bg-slate-50 dark:bg-neutral-800">
             <tr>
               {showRowIndex && (
-                <th className="sticky left-0 z-20 whitespace-nowrap bg-slate-50 px-1 py-2.5 text-center font-normal text-slate-400 dark:bg-neutral-800 dark:text-neutral-500" style={indexColStyle}>#</th>
+                <th className="sticky left-0 z-20 whitespace-nowrap bg-slate-50 px-1 py-2.5 text-right font-normal text-slate-400 dark:bg-neutral-800 dark:text-neutral-500" style={indexColStyle}>#</th>
               )}
               {columns.map((c, i) => {
                 const sortable = !!sort && sort.fields.includes(c.dataIndex);
@@ -1018,7 +1020,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                 className={cn('border-t border-slate-100 dark:border-neutral-800 hover:bg-slate-50 dark:hover:bg-neutral-800/60', !rowClickColumn && 'cursor-pointer')}
               >
                 {showRowIndex && (
-                  <td className="sticky left-0 bg-white px-1 py-2.5 text-center text-slate-400 dark:bg-neutral-900 dark:text-neutral-500" style={{ ...indexColStyle, fontVariantNumeric: 'tabular-nums' }}>{ri + 1}</td>
+                  <td className="sticky left-0 bg-white px-1 py-2.5 text-right text-slate-400 dark:bg-neutral-900 dark:text-neutral-500" style={{ ...indexColStyle, fontVariantNumeric: 'tabular-nums' }}>{ri + 1}</td>
                 )}
                 {columns.map((c, ci) => {
                   const cellClickable = rowClickColumn != null && c.dataIndex === rowClickColumn;
@@ -1041,7 +1043,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
             // supplies layout widths and gets visibility:hidden while the clone is active.
             <tfoot>
               <tr className="border-t-2 border-slate-200 dark:border-neutral-700 bg-slate-50 dark:bg-neutral-800 font-semibold">
-                {showRowIndex && <td className="sticky left-0 z-20 bg-slate-50 px-1 py-2.5 text-center text-slate-400 dark:bg-neutral-800 dark:text-neutral-500" style={indexColStyle}>—</td>}
+                {showRowIndex && <td className="sticky left-0 z-20 bg-slate-50 px-1 py-2.5 text-right text-slate-400 dark:bg-neutral-800 dark:text-neutral-500" style={indexColStyle}>—</td>}
                 {columns.map((c, ci) => {
                   // The footer label sits in the name column (rowClickColumn on dimension tabs, else col 0).
                   const isLabelCell = rowClickColumn != null ? c.dataIndex === rowClickColumn : ci === 0;

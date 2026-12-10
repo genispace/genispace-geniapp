@@ -959,6 +959,9 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
   // free-space distribution cannot stretch it (same pinning as AnalyticsTable's index).
   const indexColWidth = showRowIndex ? Math.max(24, 8 + String(rows.length).length * Math.ceil(cellFontSize * 0.55)) : 0;
   const indexColStyle: React.CSSProperties = { width: indexColWidth, minWidth: indexColWidth, maxWidth: indexColWidth };
+  // Comment 9474: with the index column shown, the first data column drops to pl-1.5 so the
+  // index↔name gap reads as one tight column pair instead of two padded columns.
+  const dataColPadX = (i: number) => (showRowIndex && i === 0 ? 'pl-1.5 pr-3' : 'px-3');
   const frozenOffset = (c: ReportColumn): React.CSSProperties | undefined =>
     c.frozen ? { left: showRowIndex ? indexColWidth : 0 } : undefined;
   return (
@@ -986,7 +989,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                   <th
                     key={i}
                     onClick={sortable ? () => sort!.onToggle(c.dataIndex) : undefined}
-                    className={cn('whitespace-nowrap px-3 py-2.5 font-normal text-slate-500 dark:text-neutral-400', c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'text-right', c.frozen && 'sticky left-0 z-20 bg-slate-50 dark:bg-neutral-800',
+                    className={cn('whitespace-nowrap py-2.5 font-normal text-slate-500 dark:text-neutral-400', dataColPadX(i), c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'text-right', c.frozen && 'sticky left-0 z-20 bg-slate-50 dark:bg-neutral-800',
                       sortable && 'cursor-pointer select-none hover:text-slate-700 dark:hover:text-neutral-200', sortActive && 'text-indigo-600 dark:text-indigo-300')}
                     style={{ ...colWidthStyle(c), ...frozenOffset(c) }}
                   >
@@ -1023,7 +1026,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                     <td
                       key={ci}
                       onClick={cellClickable ? () => onRowClick(row) : undefined}
-                      className={cn('px-3 py-2.5', c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'whitespace-nowrap text-right', c.frozen && 'sticky left-0 bg-white dark:bg-neutral-900', cellClickable && 'cursor-pointer')}
+                      className={cn('py-2.5', dataColPadX(ci), c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'whitespace-nowrap text-right', c.frozen && 'sticky left-0 bg-white dark:bg-neutral-900', cellClickable && 'cursor-pointer')}
                       style={{ ...colWidthStyle(c), ...frozenOffset(c) }}
                     >
                       {renderReportCell(c, row, language)}
@@ -1045,7 +1048,7 @@ function ReportTable({ columns, rows, language, keyField, onRowClick, rowClickCo
                   return (
                     <td
                       key={ci}
-                      className={cn('px-3 py-2.5', c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'whitespace-nowrap text-right', c.frozen && 'sticky left-0 z-20 bg-slate-50 dark:bg-neutral-800')}
+                      className={cn('py-2.5', dataColPadX(ci), c.align === 'center' ? 'text-center' : c.align === 'left' ? 'text-left' : 'whitespace-nowrap text-right', c.frozen && 'sticky left-0 z-20 bg-slate-50 dark:bg-neutral-800')}
                       style={{ ...colWidthStyle(c), ...frozenOffset(c) }}
                     >
                       {isLabelCell ? (footerLabel ?? '') : renderReportCell(c, footerRow, language)}

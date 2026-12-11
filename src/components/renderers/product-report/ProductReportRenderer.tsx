@@ -696,7 +696,7 @@ const ProductReportRenderer: React.FC<ProductReportRendererProps> = (props) => {
             style={{ fontSize: badgeFs }}
           >
             <FilterIcon className="h-3 w-3" />
-            {qtyRange ? `${qfLabel} · ${buildRangeChipText(qtyRange, { metricLabel: qfMetric })}` : `${qfLabel} ⌄`}
+            {qtyRange ? `${qfLabel} · ${buildRangeChipText(qtyRange, { metricLabel: qfMetric })}` : qfLabel}
             {qtyRange && (
               <span
                 role="button"

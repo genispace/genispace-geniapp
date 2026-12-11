@@ -1,6 +1,6 @@
 {
   "name": "@genispace/geniapp",
-  "version": "0.7.24",
+  "version": "0.7.25",
   "description": "Public runtime, UI, Shell protocol and build contracts for GeniSpace applications",
   "type": "module",
   "license": "MIT",

@@ -57,6 +57,8 @@
     "between_operator_needs_two_values": "BETWEEN operator needs two values, separated by commas"
   },
   "form_property_editor": {
+    "task_id_required": "Task ID is required",
+    "execute_task": "Run task",
     "file_download_config": "File Download Configuration",
     "file_url_field": "File URL Field",
     "file_name_field_optional": "File Name Field (Optional)",
@@ -307,6 +309,18 @@
     "flex_layout": "Flex Layout"
   },
   "table_property_editor": {
+    "success_message_placeholder": "Task completed",
+    "success_message": "Success message",
+    "source_static": "Static value",
+    "source_parameter": "Page parameter",
+    "source_form_field": "Form field",
+    "source_column": "Column value",
+    "parameter_mapping_config": "Task parameter mapping",
+    "error_message_placeholder": "Task failed",
+    "error_message": "Error message",
+    "enter_parameter_name": "Enter a parameter name",
+    "enter_form_field_name": "Enter a form field name",
+    "column_field": "Column field",
     "column_default_title": "Column {{index}}",
     "title": "Title",
     "column_title_placeholder": "Column Title",
@@ -3982,6 +3996,9 @@
     "fs_value": "Metric value font size"
   },
   "product_report": {
+    "move_up": "Move up",
+    "move_down": "Move down",
+    "remove_entry": "Remove entry",
     "tab_refresh": "Auto Refresh",
     "auto_refresh_config": "Auto Refresh Configuration",
     "follow_page_refresh": "Follow Page Auto Refresh",

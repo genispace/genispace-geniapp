@@ -10,20 +10,20 @@ import {
   Legend
 } from 'recharts';
 import { Card, CardHeader, CardTitle, CardContent } from '@genispace/shared-ui';
-import { ChartAreaSkeleton, ChartEmptyState } from '../../skeleton';
+import { ChartAreaSkeleton, ChartEmptyState } from '../../skeleton/index';
 import { Button } from '@genispace/shared-ui';
-import { applyCustomStyles } from '@/utils/styleUtils';
+import { applyCustomStyles } from '../../utils/styleUtils';
 import { CustomStylesConfig } from '../../types/components';
 import { useTranslation } from 'react-i18next';
 import { BarChart3, Table2 } from 'lucide-react';
-import { useMobileFlowLayout } from '@/mobile/mobileFlowLayoutContext';
-import { CHART_CATEGORICAL_COLORS } from '@/utils/colors';
+import { useMobileFlowLayout } from '../../mobile/mobileFlowLayoutContext';
+import { CHART_CATEGORICAL_COLORS } from '../../utils/colors';
 import { useBoundRows } from '../data/useBoundRows';
-import { useWorkbenchConfigLocale } from '@/contexts/WorkbenchConfigLocaleContext';
-import { useGrid24FillCell } from '@/layout/grid24CellContext';
+import { useWorkbenchConfigLocale } from '../../contexts/WorkbenchConfigLocaleContext';
+import { useGrid24FillCell } from '../../layout/grid24CellContext';
 import { cn } from '@genispace/shared-utils';
-import type { DatabaseDataSourceConfig } from '@/types/databaseDataSource';
-import type { ComponentParameterConfig } from '@/types/parameters';
+import type { DatabaseDataSourceConfig } from '../../types/databaseDataSource';
+import type { ComponentParameterConfig } from '../../types/parameters';
 
 const DEFAULT_RADAR_COLORS: string[] = [...CHART_CATEGORICAL_COLORS];
 
@@ -273,7 +273,7 @@ const RadarChartRenderer: React.FC<RadarChartRendererProps> = ({
             {showDataView && (
               <div className="flex space-x-2">
                 <Button
-                  variant={viewType === 'chart' ? 'default' : 'outline'}
+                  variant={viewType === 'chart' ? 'soft' : 'ghost'}
                   size={isNarrowFlow ? 'icon' : 'sm'}
                   className={isNarrowFlow ? 'h-8 w-8' : undefined}
                   onClick={() => setViewType('chart')}
@@ -283,7 +283,7 @@ const RadarChartRenderer: React.FC<RadarChartRendererProps> = ({
                   {isNarrowFlow ? <BarChart3 className="h-4 w-4" /> : t('chart.view_chart', 'Chart')}
                 </Button>
                 <Button
-                  variant={viewType === 'data' ? 'default' : 'outline'}
+                  variant={viewType === 'data' ? 'soft' : 'ghost'}
                   size={isNarrowFlow ? 'icon' : 'sm'}
                   className={isNarrowFlow ? 'h-8 w-8' : undefined}
                   onClick={() => setViewType('data')}

@@ -3996,6 +3996,9 @@
     "fs_value": "指标数值字号"
   },
   "product_report": {
+    "move_up": "上移",
+    "move_down": "下移",
+    "remove_entry": "移除条目",
     "tab_refresh": "自动刷新",
     "auto_refresh_config": "自动刷新配置",
     "follow_page_refresh": "跟随页面自动刷新",

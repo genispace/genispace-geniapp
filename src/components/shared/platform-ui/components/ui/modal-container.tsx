@@ -55,11 +55,12 @@ export const ModalContainer: React.FC<ModalContainerProps> = ({
   children
 }) => {
 
+  const titleId = React.useId();
   useLockBodyScroll(isOpen);
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && isOpen) {
+      if (event.key === 'Escape' && isOpen && !event.defaultPrevented) {
         onClose();
       }
     };
@@ -95,10 +96,13 @@ export const ModalContainer: React.FC<ModalContainerProps> = ({
         transition: 'opacity 200ms ease-in-out, visibility 200ms ease-in-out'
       }}
     >
-      <div 
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={title ? titleId : undefined}
         className={cn(
-          "w-full rounded-lg shadow-xl border bg-white dark:bg-surface-darker flex flex-col overflow-hidden my-auto sm:my-4",
-          "border-surface-darker/10 dark:border-surface/20",
+          "w-full rounded-2xl shadow-xl border bg-card text-card-foreground flex flex-col overflow-hidden my-auto sm:my-4",
+          "border-border",
           "animate-in fade-in-0 zoom-in-95 duration-300",
           "mx-auto sm:mx-4 md:mx-6 lg:mx-8",
           "max-h-[calc(100dvh-2rem)]",
@@ -111,9 +115,9 @@ export const ModalContainer: React.FC<ModalContainerProps> = ({
         onClick={(e) => e.stopPropagation()}
       >
         {(title || showCloseButton) && (
-          <div className="flex items-center justify-between p-6 border-b border-neutral-200 dark:border-neutral-700 flex-shrink-0">
+          <div className="flex items-center justify-between gap-2 p-4 sm:p-6 border-b border-border flex-shrink-0">
             {title && (
-              <div className="flex-1 min-w-0">
+              <div id={titleId} className="flex-1 min-w-0 break-words">
                 {typeof title === 'string' ? (
                   <h2 className="text-xl font-semibold text-neutral-900 dark:text-white">
                     {title}
@@ -127,7 +131,8 @@ export const ModalContainer: React.FC<ModalContainerProps> = ({
             {showCloseButton && (
               <button
                 onClick={onClose}
-                className="p-2 hover:bg-neutral-100 dark:hover:bg-neutral-700 rounded-lg transition-colors"
+                type="button"
+                className="flex size-11 shrink-0 items-center justify-center hover:bg-muted rounded-lg transition-colors"
                 aria-label="Close dialog"
               >
                 <X className="w-5 h-5 text-neutral-500 dark:text-neutral-400" />
@@ -136,7 +141,7 @@ export const ModalContainer: React.FC<ModalContainerProps> = ({
           </div>
         )}
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain">
           {children}
         </div>
       </div>

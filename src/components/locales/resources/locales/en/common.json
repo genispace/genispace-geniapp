@@ -95,6 +95,7 @@
     }
   },
   "common": {
+    "back": "Back",
     "signIn": "Sign In",
     "getStarted": "Get Started",
     "dashboard": "Dashboard",
@@ -252,6 +253,8 @@
     "duration_format": "{{hours}}h {{minutes}}min {{seconds}}s"
   },
   "logout_notification": {
+    "failed": "Unable to clear sign-in data. Allow storage access and retry.",
+    "completed": "Signed out of this app",
     "processing": "Processing logout notification..."
   },
   "error_boundary": {
@@ -536,6 +539,10 @@
     "load_more": "Load More ({{count}} items)"
   },
   "require_auth": {
+    "technical_details": "Technical details",
+    "error_hint": "Try signing in again.",
+    "incomplete": "This sign-in link is incomplete or expired. Sign in again.",
+    "login_unavailable": "Sign-in is temporarily unavailable. Try again.",
     "initializing": "Initializing...",
     "processing_sso": "Processing SSO login...",
     "processing_token": "Processing login credentials...",

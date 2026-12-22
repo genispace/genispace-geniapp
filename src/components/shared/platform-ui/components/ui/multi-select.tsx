@@ -140,7 +140,7 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
                 {options.filter(opt => !opt.disabled).length > 0 && (
                   <div className="px-2 py-1.5 border-b">
                     <div
-                      className="flex items-center gap-2 px-2 py-1.5 rounded-sm hover:bg-accent cursor-pointer"
+                      className="flex items-center gap-2 px-2 py-1.5 rounded-sm hover:bg-selection cursor-pointer"
                       onClick={handleSelectAll}
                     >
                       <Checkbox
@@ -164,7 +164,7 @@ export const MultiSelect = React.forwardRef<HTMLButtonElement, MultiSelectProps>
                       <div
                         key={option.value}
                         className={cn(
-                          "flex items-center gap-2 px-2 py-1.5 rounded-sm cursor-pointer hover:bg-accent transition-colors",
+                          "flex items-center gap-2 px-2 py-1.5 rounded-sm cursor-pointer hover:bg-selection transition-colors",
                           option.disabled && "opacity-50 cursor-not-allowed"
                         )}
                         onClick={() => !option.disabled && handleToggleOption(option.value)}

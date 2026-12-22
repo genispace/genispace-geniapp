@@ -11,65 +11,67 @@
 
 export const CSS_VARS = {
   light: {
-    background: '0 0% 100%',
-    foreground: '0 0% 9%',                // #171717 (neutral-900)
-    card: '0 0% 100%',
-    cardForeground: '0 0% 9%',
-    popover: '0 0% 100%',
-    popoverForeground: '0 0% 9%',
-    primary: '217 91% 60%',               // #3B82F6 (blue-500)
-    primaryForeground: '0 0% 100%',       // white
-    secondary: '0 0% 96.1%',              // #F5F5F5 (neutral-100)
-    secondaryForeground: '0 0% 14.9%',    // #262626 (neutral-800)
-    muted: '210 40% 96.1%',
-    mutedForeground: '0 0% 25.1%',        // #404040 (ink-medium, neutral-700)
-    accent: '210 40% 96.1%',
-    accentForeground: '222.2 47.4% 11.2%',
-    destructive: '0 84.2% 60.2%',         // #ef4444 (red-500)
+    background: '225 33.33% 97.65%',
+    foreground: '222.22 29.67% 17.84%',
+    card: '0 0.00% 100.00%',
+    cardForeground: '222.22 29.67% 17.84%',
+    popover: '0 0.00% 100.00%',
+    popoverForeground: '222.22 29.67% 17.84%',
+    primary: '236.96 64.49% 58.04%',
+    primaryHover: '236.19 49.61% 50.20%',
+    primaryForeground: '0 0.00% 100.00%',
+    secondary: '222.86 30.43% 95.49%',
+    secondaryForeground: '217.71 19.77% 34.71%',
+    muted: '217.50 40.00% 96.08%',
+    mutedForeground: '217.06 15.04% 44.31%',
+    accent: '236.25 100.00% 96.86%',
+    accentForeground: '236.19 49.61% 50.20%',
+    destructive: '351.84 61.51% 46.86%',
     destructiveForeground: '0 0% 100%',
-    border: '214.3 31.8% 91.4%',
-    input: '214.3 31.8% 91.4%',
-    ring: '217 91% 60%',                  // blue-500
-    radius: '0.5rem',
+    border: '220 27.27% 91.37%',
+    input: '219 25.00% 84.31%',
+    ring: '236.96 64.49% 58.04%',
+    radius: '0.625rem',
     // Sidebar
-    sidebarBackground: '0 0% 98%',
-    sidebarForeground: '0 0% 9%',
-    sidebarPrimary: '0 0% 9%',
-    sidebarPrimaryForeground: '0 0% 98%',
-    sidebarAccent: '0 0% 96.1%',
-    sidebarAccentForeground: '0 0% 9%',
-    sidebarBorder: '0 0% 89.8%',
-    sidebarRing: '0 0% 9%',
+    sidebarBackground: '225 40.00% 98.04%',
+    sidebarForeground: '217.71 19.77% 34.71%',
+    sidebarPrimary: '236.19 49.61% 50.20%',
+    sidebarPrimaryForeground: '0 0.00% 100.00%',
+    sidebarAccent: '236.25 100.00% 96.86%',
+    sidebarAccentForeground: '236.19 49.61% 50.20%',
+    sidebarBorder: '220 27.27% 91.37%',
+    sidebarRing: '236.96 64.49% 58.04%',
   },
   dark: {
-    background: '0 0% 3.9%',              // #0a0a0a (neutral-950)
-    foreground: '0 0% 98%',               // #fafafa (neutral-50)
-    card: '0 0% 3.9%',
-    cardForeground: '0 0% 98%',
-    popover: '0 0% 3.9%',
-    popoverForeground: '0 0% 98%',
-    primary: '0 0% 98%',                  // #FAFAFA (neutral-50)
-    primaryForeground: '0 0% 9%',         // #171717 (neutral-900)
-    secondary: '0 0% 14.9%',              // #262626 (neutral-800)
-    secondaryForeground: '0 0% 98%',
-    muted: '0 0% 14.9%',
-    mutedForeground: '0 0% 63.9%',        // #a3a3a3 (neutral-400)
-    accent: '0 0% 14.9%',
-    accentForeground: '0 0% 98%',
-    destructive: '0 84.2% 60.2%',         // keep red-500 in dark mode
+    background: '226.15 28.89% 8.82%',
+    foreground: '224 48.39% 93.92%',
+    card: '224.21 27.54% 13.53%',
+    cardForeground: '224 48.39% 93.92%',
+    popover: '223.64 25.58% 16.86%',
+    popoverForeground: '224 48.39% 93.92%',
+    primary: '235.56 100.00% 84.12%',
+    primaryHover: '235.16 100.00% 87.84%',
+    primaryForeground: '232.50 43.24% 14.51%',
+    secondary: '224.35 23.23% 19.41%',
+    secondaryForeground: '222.50 37.50% 87.45%',
+    muted: '221.74 24.73% 18.24%',
+    mutedForeground: '221.14 25.93% 73.53%',
+    accent: '232.86 32.31% 25.49%',
+    accentForeground: '235.79 100.00% 88.82%',
+    destructive: '349.79 59.00% 46.86%',
     destructiveForeground: '0 0% 100%',
-    border: '0 0% 14.9%',                 // #262626 (neutral-800)
-    input: '0 0% 14.9%',
-    ring: '0 0% 83.1%',
+    border: '221.38 23.20% 24.51%',
+    input: '221.82 18.44% 35.10%',
+    ring: '235.56 100.00% 84.12%',
     // Sidebar
-    sidebarBackground: '0 0% 9%',
-    sidebarForeground: '0 0% 98%',
-    sidebarPrimary: '0 0% 98%',
-    sidebarPrimaryForeground: '0 0% 9%',
-    sidebarAccent: '0 0% 14.9%',
-    sidebarAccentForeground: '0 0% 98%',
-    sidebarBorder: '0 0% 14.9%',
-    sidebarRing: '0 0% 83.1%',
+    sidebarBackground: '225 28.57% 10.98%',
+    sidebarForeground: '222.50 37.50% 87.45%',
+    sidebarPrimary: '235.79 100.00% 88.82%',
+    sidebarPrimaryForeground: '232.50 43.24% 14.51%',
+    sidebarAccent: '232.86 32.31% 25.49%',
+    sidebarAccentForeground: '235.79 100.00% 88.82%',
+    sidebarBorder: '221.38 23.20% 24.51%',
+    sidebarRing: '235.56 100.00% 84.12%',
   },
 } as const;
 
@@ -85,9 +87,9 @@ export const BRAND_COLORS = {
     light: '#737373',   // neutral-500, muted text
   },
   brand: {
-    primary: '#262626',
-    'primary-light': '#525252',
-    'primary-dark': '#171717',
+    primary: '#4f56d9',
+    'primary-light': '#5259d2',
+    'primary-dark': '#343ba5',
   },
   paper: {
     light: '#FFFCF7',
@@ -96,9 +98,9 @@ export const BRAND_COLORS = {
   },
   surface: {
     DEFAULT: '#ffffff',
-    dark: '#0a0a0a',
-    darker: '#171717',
-    light: '#f3f4f6',
+    dark: '#10131d',
+    darker: '#191e2c',
+    light: '#f7f8fb',
   },
   content: {
     DEFAULT: '#111827',
@@ -107,16 +109,16 @@ export const BRAND_COLORS = {
     'dark-muted': '#d1d5db',
   },
   accent: {
-    DEFAULT: '#3b82f6',
-    light: '#60a5fa',
-    dark: '#2563eb',
+    DEFAULT: '#4f56d9',
+    light: '#969eff',
+    dark: '#4149bf',
     foreground: '#ffffff',
   },
   functional: {
-    success: '#27AE60',
-    warning: '#F39C12',
-    error: '#E74C3C',
-    info: '#3498DB',
+    success: '#087653',
+    warning: '#94500a',
+    error: '#c12e42',
+    info: '#4149bf',
   },
 } as const;
 

@@ -1,6 +1,15 @@
-import { useEffect } from 'react';
+import { HorizonRibbon } from '../../ui/horizon-ribbon';
+import { useMatch } from 'react-router-dom';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LOGOUT_COMPLETED_MESSAGE } from '@genispace/shared-utils';
+import { LOGOUT_COMPLETED_MESSAGE, LOGOUT_NOTIFICATION_PATH } from '@genispace/shared-utils';
+
+// A receiver must never mount account providers. Otherwise a concurrent
+// profile refresh can restore stale user data or trigger another SSO redirect.
+export function LogoutBoundary({ children }: { children: ReactNode }) {
+  const receiver = useMatch(LOGOUT_NOTIFICATION_PATH);
+  return receiver ? <LogoutNotificationPage /> : <>{children}</>;
+}
 
 const AUTH_STORAGE_KEYS = ['token', 'refreshToken', 'user'];
 
@@ -14,12 +23,19 @@ const AUTH_STORAGE_KEYS = ['token', 'refreshToken', 'user'];
 export function LogoutNotificationPage() {
   const { t } = useTranslation('common');
 
+  const notified = useRef(false);
+  const [status, setStatus] = useState<'processing' | 'completed' | 'failed'>('processing');
+
   useEffect(() => {
+    if (notified.current) return;
+    notified.current = true;
+    let failed = false;
     for (const key of AUTH_STORAGE_KEYS) {
       try {
         localStorage.removeItem(key);
       } catch {
-        /* ignore */
+        failed = true;
+        continue;
       }
       try {
         window.dispatchEvent(new CustomEvent('localStorageChange', { detail: { key } }));
@@ -28,15 +44,25 @@ export function LogoutNotificationPage() {
       }
     }
 
+    if (failed) {
+      setStatus('failed');
+      return;
+    }
+    setStatus('completed');
     if (window.parent && window.parent !== window) {
       window.parent.postMessage(LOGOUT_COMPLETED_MESSAGE, '*');
     }
   }, []);
 
   return (
-    <div className="flex h-screen items-center justify-center bg-white dark:bg-neutral-950">
-      <div className="text-center text-sm text-neutral-600 dark:text-neutral-400">
-        {t('logout_notification.processing', 'Processing logout notification...')}
+    <div className="gs-transition">
+      <HorizonRibbon placement="page" />
+      <div role="status" className="gs-receipt text-center text-sm">
+        {status === 'failed'
+          ? t('logout_notification.failed', 'Unable to clear sign-in data. Allow storage access and retry.')
+          : status === 'completed'
+          ? t('logout_notification.completed', 'Signed out of this app')
+          : t('logout_notification.processing', 'Processing logout notification...')}
       </div>
     </div>
   );

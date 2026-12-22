@@ -1,3 +1,4 @@
+import { useEnterpriseBrand } from '../../../branding';
 import React, { useState, useEffect, useRef } from 'react';
 import { Z_INDEX_CLASSES } from '../../../styles/z-index-layers';
 import { Link, useNavigate } from 'react-router-dom';
@@ -11,7 +12,7 @@ import { NotificationBell } from '../../features/notification/NotificationBell';
 import { NotificationApiClient } from '../../features/notification/NotificationList';
 import { FeedbackMenu } from '../../features/feedback/FeedbackMenu';
 import { SpaceApiClient } from '../../features/space/SpaceContext';
-import { isAbsoluteUrl, isDesktop, isModifiedNavigationClick, handleHeaderAnchorClick, handleHeaderNavigationClick, openExternal, openNavigationInNewTab, resolveNavigationHref } from '../../../platform';
+import { isAbsoluteUrl, isDesktop, isModifiedNavigationClick, handleHeaderAnchorClick, handleHeaderNavigationClick, openExternal, openNavigationInNewTab, resolveNavigationHref } from '../../../platform/index';
 import { UserAvatar } from '../../features/user/UserAvatar';
 import { usePinnedBuiltInNavApps } from '../../../hooks/pinnedBuiltInNavApps';
 import type { UserSettingsApiClient } from '../../../hooks/useUserSettings';
@@ -205,9 +206,11 @@ export function AppHeader({
   const [showBuiltInAppsMenu, setShowBuiltInAppsMenu] = useState(false);
   // Deterministic app identity: the bundled mark renders immediately; a custom
   // brandLogoUrl (host config) only augments it and degrades back on load error.
-  const [brandLogoFailed, setBrandLogoFailed] = useState(false);
+  const enterprise = useEnterpriseBrand();
+  const [failedLogo, setFailedLogo] = useState<string>();
+  const candidate = enterprise.logo || brandLogoUrl;
   const brandLogoSrc =
-    brandLogoUrl && !brandLogoFailed ? brandLogoUrl : GENISPACE_LOGO_DATA_URI;
+    candidate && failedLogo !== candidate ? candidate : GENISPACE_LOGO_DATA_URI;
   const mobileMenuRef = useRef<HTMLDivElement>(null);
   const userMenuRef = useRef<HTMLDivElement>(null);
   const builtInAppsMenuRef = useRef<HTMLDivElement>(null);
@@ -348,10 +351,10 @@ export function AppHeader({
   const hasDropdownBuiltInApps = dropdownBuiltInApps.length > 0;
 
   const builtInNavButtonClass = (isActive: boolean) =>
-    `flex max-w-[10rem] items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-300 ${
+    `flex min-h-[36px] max-w-[12rem] items-center gap-2 px-3 py-1.5 rounded-lg transition-colors duration-150 ${
       isActive
-        ? 'bg-gradient-to-r from-blue-400 to-purple-500 dark:from-blue-400 dark:to-purple-500 text-white'
-        : 'hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:bg-gradient-to-r dark:hover:from-blue-900/20 dark:hover:to-purple-900/20 text-neutral-900 dark:text-neutral-50'
+        ? 'bg-sidebar-accent text-foreground'
+        : 'hover:bg-sidebar-accent text-muted-foreground hover:text-foreground'
     }`;
 
   const renderPinnedBuiltInNavButton = (app: EnabledBuiltInAppItem) => {
@@ -369,11 +372,12 @@ export function AppHeader({
           }
           handleHeaderNavigationClick(event, app.href, navigate);
         }}
+        aria-current={isActive ? 'page' : undefined}
         className={builtInNavButtonClass(isActive)}
         title={`${app.label} (${unpinHint})`}
       >
-        <IconCmp className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-neutral-900 dark:text-neutral-50'}`} />
-        <span className={`min-w-0 truncate text-sm font-medium ${isActive ? 'text-white' : ''}`}>{app.label}</span>
+        <IconCmp className={`h-4 w-4 shrink-0 text-current`} />
+        <span className={`min-w-0 truncate text-sm font-medium text-current`}>{app.label}</span>
       </button>
     );
   };
@@ -440,14 +444,14 @@ export function AppHeader({
             <div className="h-9 w-9 shrink-0 sm:h-10 sm:w-10">
               <img
                 src={brandLogoSrc}
-                alt="GeniSpace"
-                className="h-full w-full"
-                onError={() => setBrandLogoFailed(true)}
+                alt={enterprise.name || 'GeniSpace'}
+                className="h-full w-full object-contain"
+                onError={() => setFailedLogo(candidate)}
               />
             </div>
             <div className="relative min-w-0">
-              <span className="text-base font-bold text-neutral-900 dark:text-neutral-50 sm:text-xl">
-                GeniSpace
+              <span className="block max-w-[32vw] truncate text-base font-bold text-neutral-900 dark:text-neutral-50 sm:text-xl">
+                {enterprise.name || 'GeniSpace'}
               </span>
             </div>
           </a>
@@ -485,14 +489,11 @@ export function AppHeader({
             {showWorkspaceEntry && (
               <button
                 onClick={handleGoToWorkspace}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-300 ${
-                  isInWorkspace
-                    ? 'bg-gradient-to-r from-blue-400 to-purple-500 dark:from-blue-400 dark:to-purple-500 text-white'
-                    : 'hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:bg-gradient-to-r dark:hover:from-blue-900/20 dark:hover:to-purple-900/20 text-neutral-900 dark:text-neutral-50'
-                }`}
+                aria-current={isInWorkspace ? 'page' : undefined}
+                className={builtInNavButtonClass(isInWorkspace)}
                 title={`${t('workspace', 'Workspace')} (${openInNewTabHint})`}
               >
-                <LayoutGrid className={`w-4 h-4 ${isInWorkspace ? 'text-white' : 'text-neutral-900 dark:text-neutral-50'}`} />
+                <LayoutGrid className={`w-4 h-4 text-current`} />
                 <span className="text-sm font-medium">{t('workspace', 'Workspace')}</span>
               </button>
             )}
@@ -502,42 +503,33 @@ export function AppHeader({
             {showChatEntry && (
               <button
                 onClick={handleGoToChat}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-300 ${
-                  isInChat
-                    ? 'bg-gradient-to-r from-blue-400 to-purple-500 dark:from-blue-400 dark:to-purple-500 text-white'
-                    : 'hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:bg-gradient-to-r dark:hover:from-blue-900/20 dark:hover:to-purple-900/20 text-neutral-900 dark:text-neutral-50'
-                }`}
+                aria-current={isInChat ? 'page' : undefined}
+                className={builtInNavButtonClass(isInChat)}
                 title={`${t('chat', 'Chat')} (${openInNewTabHint})`}
               >
-                <MessageSquare className={`w-4 h-4 ${isInChat ? 'text-white' : 'text-neutral-900 dark:text-neutral-50'}`} />
+                <MessageSquare className={`w-4 h-4 text-current`} />
                 <span className="text-sm font-medium">{t('chat', 'Chat')}</span>
               </button>
             )}
 
             <button
               onClick={handleGoToModels}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-300 ${
-                isInModels
-                  ? 'bg-gradient-to-r from-blue-400 to-purple-500 dark:from-blue-400 dark:to-purple-500 text-white'
-                  : 'hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:bg-gradient-to-r dark:hover:from-blue-900/20 dark:hover:to-purple-900/20 text-neutral-900 dark:text-neutral-50'
-              }`}
+              aria-current={isInModels ? 'page' : undefined}
+                className={builtInNavButtonClass(isInModels)}
               title={`${t('models', 'Models')} (${openInNewTabHint})`}
             >
-              <Boxes className={`w-4 h-4 ${isInModels ? 'text-white' : 'text-neutral-900 dark:text-neutral-50'}`} />
+              <Boxes className={`w-4 h-4 text-current`} />
               <span className="text-sm font-medium">{t('models', 'Models')}</span>
             </button>
 
             {showConsoleEntry && (
               <button
                 onClick={handleGoToConsole}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all duration-300 ${
-                  isInConsole
-                    ? 'bg-gradient-to-r from-blue-400 to-purple-500 dark:from-blue-400 dark:to-purple-500 text-white'
-                    : 'hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:bg-gradient-to-r dark:hover:from-blue-900/20 dark:hover:to-purple-900/20 text-neutral-900 dark:text-neutral-50'
-                }`}
+                aria-current={isInConsole ? 'page' : undefined}
+                className={builtInNavButtonClass(isInConsole)}
                 title={`${t('console', 'Console')} (${openInNewTabHint})`}
               >
-                <BarChart3 className={`w-4 h-4 ${isInConsole ? 'text-white' : 'text-neutral-900 dark:text-neutral-50'}`} />
+                <BarChart3 className={`w-4 h-4 text-current`} />
                 <span className="text-sm font-medium">{t('console', 'Console')}</span>
               </button>
             )}
@@ -546,19 +538,29 @@ export function AppHeader({
               <div className="flex items-center self-stretch">
                 <div className="h-6 w-px shrink-0 self-center bg-neutral-200 dark:bg-neutral-800" aria-hidden />
                 <div className="flex min-h-9 min-w-[2.75rem] items-center justify-center self-center px-3 sm:min-h-10 sm:min-w-[2.875rem]">
-                  <div className="relative shrink-0" ref={builtInAppsMenuRef}>
+                  <div className="relative shrink-0" ref={builtInAppsMenuRef}
+                    onKeyDown={event => {
+                      if (event.key === 'Escape' && showBuiltInAppsMenu) {
+                        setShowBuiltInAppsMenu(false);
+                        builtInAppsMenuRef.current?.querySelector('button')?.focus();
+                      }
+                    }}>
                     <button
                       type="button"
                       onClick={() => {
                         setShowMobileMenu(false);
                         setShowBuiltInAppsMenu((o) => !o);
                       }}
-                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-neutral-900 transition-colors hover:bg-neutral-100 dark:text-neutral-50 dark:hover:bg-neutral-800 sm:h-10 sm:w-10"
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-neutral-900 transition-colors hover:bg-neutral-100 dark:text-neutral-50 dark:hover:bg-neutral-800 sm:h-10 sm:w-10 2xl:w-auto 2xl:gap-2 2xl:px-3"
+                      aria-label={t('header.enabled_built_in_apps', 'Team apps')}
                       aria-expanded={showBuiltInAppsMenu}
                       aria-haspopup="menu"
                       title={t('header.enabled_built_in_apps', 'Team apps')}
                     >
                       <Layers className="h-5 w-5 shrink-0 text-neutral-900 dark:text-neutral-50 sm:h-[1.35rem] sm:w-[1.35rem]" />
+                      <span className="hidden max-w-32 truncate text-sm font-medium 2xl:inline">
+                        {dropdownBuiltInApps.find(app => app.id === activeBuiltInAppId)?.label ?? t('header.enabled_built_in_apps', 'Team apps')}
+                      </span>
                     </button>
 
                     {showBuiltInAppsMenu ? (

@@ -3,25 +3,25 @@ import ReactECharts from 'echarts-for-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@genispace/shared-ui';
 import { Button, Z_INDEX_CLASSES } from '@genispace/shared-ui';
 import * as echarts from 'echarts';
-import { applyCustomStyles } from '@/utils/styleUtils';
+import { applyCustomStyles } from '../../utils/styleUtils';
 import { CustomStylesConfig } from '../../types/components';
 import { useTranslation } from 'react-i18next';
-import { useDatabaseDataSource } from '@/hooks/useDatabaseDataSource';
-import type { DatabaseDataSourceConfig } from '@/types/databaseDataSource';
-import { useWaitForParameters } from '@/hooks/useWaitForParameters';
+import { useDatabaseDataSource } from '../../hooks/useDatabaseDataSource';
+import type { DatabaseDataSourceConfig } from '../../types/databaseDataSource';
+import { useWaitForParameters } from '../../hooks/useWaitForParameters';
 import {
   extractFetchGateParamsFromDatasourceParameters,
   extractStrictWaitParameterKeysFromDatasourceParameters,
-} from '@/utils/databaseDatasourceParams';
-import type { ComponentParameterConfig } from '@/types/parameters';
-import { Skeleton } from '../../skeleton';
-import { SEMANTIC_COLORS } from '@/utils/colors';
-import i18n from '@/locales/i18n';
+} from '../../utils/databaseDatasourceParams';
+import type { ComponentParameterConfig } from '../../types/parameters';
+import { Skeleton } from '../../skeleton/index';
+import { SEMANTIC_COLORS } from '../../utils/colors';
+import i18n from '../../locales/i18n';
 import { cn } from '@genispace/shared-utils';
 import { Map as MapIcon, Table2 } from 'lucide-react';
-import { useMobileFlowLayout } from '@/mobile/mobileFlowLayoutContext';
-import { useGrid24FillCell } from '@/layout/grid24CellContext';
-import { getBundledChinaGeo, getBundledEuropeGeo, getBundledUsaGeo } from '@/assets/maps/bundledMapGeo';
+import { useMobileFlowLayout } from '../../mobile/mobileFlowLayoutContext';
+import { useGrid24FillCell } from '../../layout/grid24CellContext';
+import { getBundledChinaGeo, getBundledEuropeGeo, getBundledUsaGeo } from '../../assets/maps/bundledMapGeo';
 
 function clamp01(t: number): number {
   return Math.max(0, Math.min(1, t));
@@ -1238,7 +1238,7 @@ const MapChartRenderer: React.FC<MapChartRendererProps> = ({
           {showDataView && (
             <div className="flex gap-2">
               <Button
-                variant={viewType === 'chart' ? 'default' : 'outline'}
+                variant={viewType === 'chart' ? 'soft' : 'ghost'}
                 size={isNarrowFlow ? 'icon' : 'sm'}
                 className={isNarrowFlow ? 'h-8 w-8' : undefined}
                 onClick={() => setViewType('chart')}
@@ -1248,7 +1248,7 @@ const MapChartRenderer: React.FC<MapChartRendererProps> = ({
                 {isNarrowFlow ? <MapIcon className="h-4 w-4" /> : t('map_chart.chart', 'Chart')}
               </Button>
               <Button
-                variant={viewType === 'data' ? 'default' : 'outline'}
+                variant={viewType === 'data' ? 'soft' : 'ghost'}
                 size={isNarrowFlow ? 'icon' : 'sm'}
                 className={isNarrowFlow ? 'h-8 w-8' : undefined}
                 onClick={() => setViewType('data')}

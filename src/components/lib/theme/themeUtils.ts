@@ -1,5 +1,6 @@
-import type { Theme, ThemeTokenSet } from '@/themes'
-import { classicTheme } from '@/themes/classic'
+import { CSS_VARS } from '../../shared/platform-ui/styles/design-tokens'
+import type { Theme, ThemeTokenSet } from '../../themes/index'
+import { classicTheme } from '../../themes/classic'
 
 /**
  * Parses `hsl(h, s%, l%)` / `hsl(h s l)` into Tailwind-compatible channel triplets `"h s l"`.
@@ -144,29 +145,17 @@ function tokenSetToDeclarationsSharedUiBase(
     '--radius': tokens['--radius'],
   }
 
-  if (mode === 'light') {
-    Object.assign(out, {
-      '--sidebar-background': '0 0% 98%',
-      '--sidebar-foreground': '0 0% 9%',
-      '--sidebar-primary': '0 0% 9%',
-      '--sidebar-primary-foreground': '0 0% 98%',
-      '--sidebar-accent': '0 0% 96.1%',
-      '--sidebar-accent-foreground': '0 0% 9%',
-      '--sidebar-border': '0 0% 89.8%',
-      '--sidebar-ring': '0 0% 9%',
-    })
-  } else {
-    Object.assign(out, {
-      '--sidebar-background': '0 0% 9%',
-      '--sidebar-foreground': '0 0% 98%',
-      '--sidebar-primary': '0 0% 98%',
-      '--sidebar-primary-foreground': '0 0% 9%',
-      '--sidebar-accent': '0 0% 14.9%',
-      '--sidebar-accent-foreground': '0 0% 98%',
-      '--sidebar-border': '0 0% 14.9%',
-      '--sidebar-ring': '0 0% 83.1%',
-    })
-  }
+  const palette = CSS_VARS[mode]
+  Object.assign(out, {
+    '--sidebar-background': palette.sidebarBackground,
+    '--sidebar-foreground': palette.sidebarForeground,
+    '--sidebar-primary': palette.sidebarPrimary,
+    '--sidebar-primary-foreground': palette.sidebarPrimaryForeground,
+    '--sidebar-accent': palette.sidebarAccent,
+    '--sidebar-accent-foreground': palette.sidebarAccentForeground,
+    '--sidebar-border': palette.sidebarBorder,
+    '--sidebar-ring': palette.sidebarRing,
+  })
 
   if (ch.primary) {
     Object.assign(out, {

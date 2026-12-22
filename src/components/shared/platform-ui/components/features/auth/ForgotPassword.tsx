@@ -1,3 +1,5 @@
+import { useEnterpriseBrand } from '../../../branding';
+import { HorizonRibbon } from '../../ui/horizon-ribbon';
 import React, { useState } from 'react';
 import { Z_INDEX_CLASSES } from '../../../styles/z-index-layers';
 import { Link } from 'react-router-dom';
@@ -14,6 +16,7 @@ export interface ForgotPasswordProps {
 
   onForgotPassword: (email: string) => Promise<void>;
 
+  brand?: { name: string; logo: string };
   className?: string;
 }
 
@@ -21,8 +24,10 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
   theme,
   onToggleTheme,
   onForgotPassword,
+  brand,
   className = '',
 }) => {
+  const enterprise = useEnterpriseBrand();
   const { t } = useTranslation('auth');
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
@@ -46,30 +51,28 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
   };
 
   return (
-    <div className={`min-h-screen bg-surface dark:bg-surface-dark relative overflow-hidden ${className}`}>
-      <div className="absolute inset-0 bg-gradient-to-b from-accent/5 to-purple-500/5">
-        <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:32px_32px]" />
-      </div>
+    <div className={`gs-auth min-h-dvh bg-surface dark:bg-surface-dark relative overflow-hidden ${className}`}>
+      <HorizonRibbon placement="page" />
 
       <AuthControlButtons
         theme={theme}
         onToggleTheme={onToggleTheme}
       />
 
-      <div className={`relative ${Z_INDEX_CLASSES.STICKY_HEADER} flex flex-col items-center justify-center min-h-screen p-4`}>
+      <div className={`relative ${Z_INDEX_CLASSES.STICKY_HEADER} flex flex-col items-center justify-center min-h-dvh px-4 pb-8 pt-20 sm:py-16`}>
         <div className="w-full max-w-md">
           <div className="text-center mb-8">
             <Link to="/" className="inline-flex items-center gap-2">
               <div className="w-12 h-12 transform hover:rotate-12 transition-transform">
-                <img src="/logo.svg" alt="GeniSpace Logo" className="w-full h-full" />
+                <img src={enterprise.logo ?? brand?.logo ?? "/logo.svg"} alt="" className="w-full h-full object-contain" />
               </div>
-              <span className="text-xl font-bold">GeniSpace</span>
+              <span className="text-xl font-bold break-all">{enterprise.name ?? brand?.name ?? 'GeniSpace'}</span>
             </Link>
           </div>
 
           <div className="text-center mb-8">
             <h1 className="text-2xl font-bold mb-2">{t('forgotPassword.title')}</h1>
-            <p className="text-content-muted dark:text-content-dark-muted">
+            <p className="text-muted-foreground">
               {t('forgotPassword.subtitle')}
             </p>
           </div>
@@ -83,7 +86,7 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
                   </label>
                   <div className="relative">
                     <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Mail className="h-5 w-5 text-content-muted dark:text-content-dark-muted" />
+                      <Mail className="h-5 w-5 text-muted-foreground" />
                     </div>
                     <input
                       id="email"
@@ -96,7 +99,7 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
                     />
                   </div>
                   {error && !submitted && (
-                    <p className="text-sm text-red-500">{error}</p>
+                    <p className="text-sm text-red-600 dark:text-red-400">{error}</p>
                   )}
                 </div>
 
@@ -124,11 +127,11 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
                   <Mail className="w-6 h-6" />
                 </div>
                 <h3 className="text-lg font-semibold mb-2">{t('forgotPassword.success.title')}</h3>
-                <p className="text-content-muted dark:text-content-dark-muted mb-6">
+                <p className="text-muted-foreground mb-6">
                   {t('forgotPassword.success.message')} {email}
                 </p>
                 {error && (
-                  <p className="text-sm text-red-500 mb-4">{error}</p>
+                  <p className="text-sm text-red-600 dark:text-red-400 mb-4">{error}</p>
                 )}
                 <button
                   onClick={() => setSubmitted(false)}
@@ -141,7 +144,7 @@ export const ForgotPassword: React.FC<ForgotPasswordProps> = ({
             )}
 
             <div className="mt-6 text-center">
-              <p className="text-sm text-content-muted dark:text-content-dark-muted">
+              <p className="text-sm text-muted-foreground">
                 {t('forgotPassword.rememberPassword')}{' '}
                 <Link
                   to="/sign-in"

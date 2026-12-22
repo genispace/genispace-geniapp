@@ -65,6 +65,10 @@ export interface AnalyticsColumn {
    *  columns use it for the M/D date while the main label holds the weekday (demo option 1 dual-row
    *  header: weekday on top, M/D below); data-driven, injected via pivot.subLabelField. */
   subLabel?: unknown;
+  /** Task #369: render subLabel in the same font as the main header label (two equal lines),
+   *  with the sort icon placed to the right of the whole two-line block — e.g. the new-door
+   *  tab "Comp/" over "Control%". Default false keeps the small grey second line. */
+  subLabelSameFont?: boolean;
   align?: 'left' | 'right' | 'center';
   sticky?: boolean;           
   sortField?: string;         
@@ -703,6 +707,16 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                     onClick={sortable ? () => toggleSort(col.sortField!) : undefined}
                   >
                     {col.subLabel != null ? (
+                      col.subLabelSameFont ? (
+                        // Task #369 same-font dual-row header: two equal lines, sort icon right of the block
+                        <span className={cn('inline-flex items-center gap-0.5', justifyCls)}>
+                          <span className={cn('inline-flex flex-col leading-tight', alignItemsCls)}>
+                            <span>{headerText}</span>
+                            <span>{bi(col.subLabel)}</span>
+                          </span>
+                          {sortIcon}
+                        </span>
+                      ) : (
                       // Dual-row header (demo option 1): main row label (weekday) + secondary row subLabel (M/D, small grey)
                       <span className={cn('inline-flex flex-col', alignItemsCls)}>
                         <span className={cn('inline-flex items-center gap-0.5', justifyCls)}>
@@ -711,6 +725,7 @@ const AnalyticsTableRenderer: React.FC<AnalyticsTableRendererProps> = ({
                         </span>
                         <span className="text-[9px] font-normal leading-tight text-slate-400 dark:text-neutral-500">{bi(col.subLabel)}</span>
                       </span>
+                      )
                     ) : (
                       <span className={cn('inline-flex items-center gap-0.5', justifyCls)}>
                         {headerText}

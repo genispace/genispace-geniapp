@@ -1,3 +1,4 @@
+import { HorizonRibbon } from '../../ui/horizon-ribbon';
 import {
   useEffect,
   useState,
@@ -139,30 +140,20 @@ export function RequireAuth({
 
       setAuthState('validating-token');
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : String(error);
-      console.error('RequireAuth: SSO callback failed:', {
-        error: errorMsg,
-        errorType: error instanceof Error ? error.constructor.name : typeof error,
-        stack: error instanceof Error ? error.stack : undefined,
-        currentUrl: window.location.href,
-        currentPath: window.location.pathname + window.location.search
-      });
-
-      setErrorMessage(errorMsg);
+      // Authorization parameters and provider messages can contain credentials.
+      console.error('SSO callback failed', error instanceof Error ? error.name : 'Error');
+      hasProcessedTokenRef.current = true;
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+      setErrorMessage(t('require_auth.incomplete', 'This sign-in link is incomplete or expired. Sign in again.'));
       setAuthState('error');
-
       hasValidatedTokenRef.current = false;
-
-      const cleanPathErr = window.location.pathname.split('?')[0];
-      if (cleanPathErr !== window.location.pathname) {
-        window.history.replaceState({}, '', cleanPathErr);
-      }
     }
-  }, [ssoClient, navigate, setUser, defaultReturnPath, finalSafeReturnPath, setAuthState, setErrorMessage]);
+  }, [ssoClient, navigate, setUser, defaultReturnPath, finalSafeReturnPath, setAuthState, setErrorMessage, t]);
 
   useLayoutEffect(() => {
 
-    if (authState !== 'initializing') {
+    // Strict Mode can repeat this effect after the callback URL has been scrubbed.
+    if (authState !== 'initializing' || hasProcessedTokenRef.current) {
       return;
     }
 
@@ -173,14 +164,23 @@ export function RequireAuth({
     const localToken = localStorage.getItem('token');
     const currentPath = window.location.pathname + window.location.search;
 
-    if (code && state && !hasProcessedTokenRef.current) {
+    if (window.location.pathname.endsWith('/sso/callback') && !urlToken &&
+        (urlParams.has('error') || Boolean(code) !== Boolean(state))) {
+      hasProcessedTokenRef.current = true;
+      window.history.replaceState(window.history.state, '', window.location.pathname);
+      setErrorMessage(t('require_auth.incomplete', 'This sign-in link is incomplete or expired. Sign in again.'));
+      setAuthState('error');
+      return;
+    }
+
+    if (code && state) {
       hasProcessedTokenRef.current = true;
       setAuthState('processing-sso');
       handleSSOCallback(code, state);
       return;
     }
 
-    if (supportUrlToken && urlToken && !hasProcessedTokenRef.current) {
+    if (supportUrlToken && urlToken) {
       console.warn(' Using deprecated URL token authentication. Please use SSO flow.');
       hasProcessedTokenRef.current = true;
       hasValidatedTokenRef.current = false; 
@@ -197,16 +197,6 @@ export function RequireAuth({
       });
 
       return;
-    }
-
-    if (hasProcessedTokenRef.current && authState === 'initializing') {
-      console.warn(' RequireAuth: 已处理过回调但仍在初始化状态，可能存在问题');
-
-      if (localToken) {
-        hasValidatedTokenRef.current = false;
-        setAuthState('validating-token');
-        return;
-      }
     }
 
     if (localToken) {
@@ -243,7 +233,10 @@ export function RequireAuth({
     const returnPath = window.location.pathname + window.location.search;
 
     const safePath = returnPath.includes('/sso/callback') ? finalSafeReturnPath : returnPath;
-    ssoClient.startLogin(safePath);
+    void ssoClient.startLogin(safePath).catch(() => {
+      setErrorMessage(t('require_auth.login_unavailable', 'Sign-in is temporarily unavailable. Try again.'));
+      setAuthState('error');
+    });
   }, [
     authState,
     user?.isLoggedIn,
@@ -253,6 +246,7 @@ export function RequireAuth({
     finalSafeReturnPath,
     supportUrlToken,
     handleSSOCallback,
+    t,
   ]);
 
   useEffect(() => {
@@ -303,13 +297,23 @@ export function RequireAuth({
         localStorage.removeItem('user');
         setUser(null);
 
-        setErrorMessage(`${t('require_auth.token_validation_failed', 'Token validation failed')}: ${errorMsg}`);
+        setErrorMessage(t('require_auth.token_validation_failed', 'Token validation failed'));
         setAuthState('error');
       }
     };
 
     validateTokenWithAPI();
   }, [authState, setUser, apiClient, t]);
+
+  // A bare callback can also be opened in an already authenticated tab.
+  useEffect(() => {
+    if (authState !== 'authenticated' || !window.location.pathname.endsWith('/sso/callback')) return;
+    if (/^https?:\/\//.test(finalSafeReturnPath)) {
+      window.location.replace(finalSafeReturnPath);
+    } else {
+      navigate(finalSafeReturnPath, { replace: true });
+    }
+  }, [authState, finalSafeReturnPath, navigate]);
 
   // Front-channel logout / account switch: when another app clears this
   // origin's token (logout-notification receiver iframe, another tab, or the
@@ -393,9 +397,10 @@ export function RequireAuth({
     case 'validating-token':
     case 'checking-auth':
       return (
-        <div className={`fixed inset-0 bg-white dark:bg-neutral-900 flex items-center justify-center ${Z_INDEX_CLASSES.MODAL_BACKDROP}`}>
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-brand-primary dark:border-neutral-400 mb-4"></div>
+        <div className={`gs-transition fixed inset-0 ${Z_INDEX_CLASSES.MODAL_BACKDROP}`}>
+          <HorizonRibbon placement="page" />
+          <div role="status" className="text-center">
+            <div className="inline-block motion-safe:animate-spin rounded-full h-8 w-8 border-b-2 border-brand-primary dark:border-neutral-400 mb-4"></div>
             <div className="text-neutral-600 dark:text-neutral-400 text-sm">
               {authState === 'initializing' && t('require_auth.initializing', 'Initializing...')}
               {authState === 'processing-sso' && t('require_auth.processing_sso', 'Processing SSO login...')}
@@ -409,8 +414,9 @@ export function RequireAuth({
 
     case 'error':
       return (
-        <div className={`fixed inset-0 flex items-center justify-center bg-neutral-50 px-4 dark:bg-neutral-950 ${Z_INDEX_CLASSES.MODAL_BACKDROP}`}>
-          <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-8 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
+        <div className={`gs-transition fixed inset-0 ${Z_INDEX_CLASSES.MODAL_BACKDROP}`}>
+          <HorizonRibbon placement="page" />
+          <div role="alert" className="gs-receipt">
             <div className="text-center">
               <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-red-50 dark:bg-red-950/40">
                 <AlertCircle className="h-7 w-7 text-red-500" aria-hidden />
@@ -418,8 +424,8 @@ export function RequireAuth({
               <h1 className="text-xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
                 {t('require_auth.sso_error', 'SSO Login Failed')}
               </h1>
-              <p className="mt-2 text-sm leading-6 text-neutral-500 dark:text-neutral-400">
-                {t('require_auth.error_hint', 'Sign-in could not be completed. Check your network and try again.')}
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {errorMessage || t('require_auth.error_hint', 'Sign-in could not be completed. Check your network and try again.')}
               </p>
             </div>
 
@@ -428,18 +434,11 @@ export function RequireAuth({
                 {t('require_auth.technical_details', 'Technical details')}
               </summary>
               <div className="space-y-3 border-t border-neutral-200 px-3 py-3 text-xs leading-5 text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-                <div className="break-words">{errorMessage || 'Unknown error'}</div>
-                <div>
-                  <div className="font-medium text-neutral-600 dark:text-neutral-300">
-                    {t('require_auth.current_url', 'Current URL')}
-                  </div>
-                  <div className="mt-1 break-all font-mono">{window.location.href}</div>
-                </div>
                 <div>
                   <div className="font-medium text-neutral-600 dark:text-neutral-300">
                     {t('require_auth.current_path', 'Current path')}
                   </div>
-                  <div className="mt-1 break-all font-mono">{window.location.pathname + window.location.search}</div>
+                  <div className="mt-1 break-all font-mono">{window.location.pathname}</div>
                 </div>
               </div>
             </details>
@@ -461,6 +460,7 @@ export function RequireAuth({
                 type="button"
                 onClick={() => {
                   localStorage.removeItem('token');
+                  localStorage.removeItem('refreshToken');
                   localStorage.removeItem('user');
                   setUser(null);
                   setErrorMessage(null);
@@ -482,7 +482,8 @@ export function RequireAuth({
 
     case 'unauthenticated':
       return (
-        <div className={`fixed inset-0 bg-white dark:bg-neutral-900 flex items-center justify-center ${Z_INDEX_CLASSES.MODAL_BACKDROP}`}>
+        <div className={`gs-transition fixed inset-0 ${Z_INDEX_CLASSES.MODAL_BACKDROP}`}>
+          <HorizonRibbon placement="page" />
           <div className="text-center">
             <div className="text-neutral-600 dark:text-neutral-400 text-sm">
               {t('require_auth.redirecting_to_login', 'Redirecting to login page...')}
@@ -493,7 +494,8 @@ export function RequireAuth({
 
     default:
       return (
-        <div className={`fixed inset-0 bg-white dark:bg-neutral-900 flex items-center justify-center ${Z_INDEX_CLASSES.MODAL_BACKDROP}`}>
+        <div className={`gs-transition fixed inset-0 ${Z_INDEX_CLASSES.MODAL_BACKDROP}`}>
+          <HorizonRibbon placement="page" />
           <div className="text-center">
             <div className="text-red-500 text-sm">{t('require_auth.auth_state_error', 'Authentication state error')}</div>
           </div>

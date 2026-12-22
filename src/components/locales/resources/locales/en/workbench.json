@@ -598,6 +598,7 @@
               "type": {
                 "label": "Action Type",
                 "options": {
+                  "task_execute": "Task execution",
                   "navigate": "Navigate",
                   "api": "API Call",
                   "confirm": "Confirm Action",

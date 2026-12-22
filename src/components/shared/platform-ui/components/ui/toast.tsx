@@ -31,11 +31,11 @@ const toastVariants = cva(
   {
     variants: {
       variant: {
-        default: "border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 text-foreground",
+        default: "border-border bg-popover text-popover-foreground",
         destructive:
-          "destructive group border-destructive/50 bg-destructive/95 backdrop-blur supports-[backdrop-filter]:bg-destructive/60 text-destructive-foreground",
+          "destructive group border-status-error/30 bg-popover text-popover-foreground",
         success:
-          "success group border-green-500/50 bg-green-500/95 backdrop-blur supports-[backdrop-filter]:bg-green-500/60 text-green-50 dark:border-green-600/50 dark:bg-green-600/95 dark:supports-[backdrop-filter]:bg-green-600/60 dark:text-green-50",
+          "success group border-status-success/30 bg-popover text-popover-foreground",
       },
     },
     defaultVariants: {
@@ -66,7 +66,7 @@ const ToastAction = React.forwardRef<
   <ToastPrimitives.Action
     ref={ref}
     className={cn(
-      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-secondary focus:outline-none focus:ring-1 focus:ring-ring disabled:pointer-events-none disabled:opacity-50 group-[.destructive]:border-muted/40 group-[.destructive]:hover:border-destructive/30 group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground group-[.destructive]:focus:ring-destructive",
+      "inline-flex h-8 shrink-0 items-center justify-center rounded-md border bg-transparent px-3 text-sm font-medium transition-colors hover:bg-secondary focus:outline-none focus:ring-1 focus:ring-ring disabled:pointer-events-none disabled:opacity-50",
       className
     )}
     {...props}
@@ -81,7 +81,7 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      "absolute right-1.5 top-1.5 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-1 group-hover:opacity-100 group-[.destructive]:text-red-300 group-[.destructive]:hover:text-red-50 group-[.destructive]:focus-visible:ring-ring group-[.destructive]:focus:ring-offset-red-600 sm:right-2 sm:top-2",
+      "absolute right-1.5 top-1.5 rounded-md p-1 text-foreground/50 opacity-0 transition-opacity hover:text-foreground focus:opacity-100 focus:outline-none focus:ring-1 group-hover:opacity-100 sm:right-2 sm:top-2",
       className
     )}
     toast-close=""
@@ -187,9 +187,9 @@ const ToastProgressBar = React.forwardRef<
   const progressBarColor = React.useMemo(() => {
     switch (variant) {
       case "destructive":
-        return "bg-destructive"
+        return "bg-status-error"
       case "success":
-        return "bg-green-500 dark:bg-green-600"
+        return "bg-status-success"
       default:
         return "bg-primary"
     }

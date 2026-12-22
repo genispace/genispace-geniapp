@@ -27,9 +27,9 @@ const underlineTabsTriggerVariants = cva(
     variants: {
       variant: {
         default:
-          "data-[state=active]:border-primary data-[state=active]:text-foreground",
+          "data-[state=active]:border-primary data-[state=active]:text-selection-foreground data-[state=active]:font-semibold",
         brand:
-          "data-[state=active]:border-brand-primary data-[state=active]:text-brand-primary dark:data-[state=active]:border-blue-400 dark:data-[state=active]:text-blue-400 data-[state=active]:font-medium",
+          "data-[state=active]:border-primary data-[state=active]:text-selection-foreground data-[state=active]:font-semibold",
         orange:
           "data-[state=active]:border-orange-500 data-[state=active]:text-orange-700 dark:data-[state=active]:text-orange-300 data-[state=active]:bg-white dark:data-[state=active]:bg-gray-900",
       },

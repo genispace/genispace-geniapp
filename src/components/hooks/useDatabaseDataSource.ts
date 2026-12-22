@@ -702,12 +702,16 @@ export const useDatabaseDataSource = (
       }
 
     } finally {
-      setLoading(false);
-      // A cancelled earlier request can finish after a newer one has installed
-      // its controller. Only clear the controller that belongs to this request;
-      // clearing the newer controller breaks cancellation and request de-duping.
+      // A superseded (aborted) request settles after the newer one has installed its
+      // controller. It must NOT flip loading off: that would fire the loading
+      // true→false edge while the newer request is still in flight with no data,
+      // and the newer completion then produces no edge at all — edge-triggered
+      // consumers (ProductReport page accumulator) freeze on the empty state
+      // (task #289: product list blank after refresh). Only the request that still
+      // owns the controller may clear it and end the loading phase.
       if (abortControllerRef.current === abortController) {
         abortControllerRef.current = null;
+        setLoading(false);
       }
     }
   }, [

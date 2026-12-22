@@ -89,6 +89,7 @@
     "execution_outputs": "Execution outputs"
   },
   "task_input": {
+    "task_name_label": "Task name",
     "format_json": "Format JSON",
     "copy": "Copy",
     "enter_valid_json": "Please enter a valid JSON object",

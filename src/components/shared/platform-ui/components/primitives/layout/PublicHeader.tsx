@@ -1,3 +1,4 @@
+import { useEnterpriseBrand } from '../../../branding';
 import { useState, useEffect, useRef } from 'react';
 import { Z_INDEX_CLASSES } from '../../../styles/z-index-layers';
 import { Link, useNavigate } from 'react-router-dom';
@@ -5,7 +6,7 @@ import { Globe, Menu, X, BarChart3, MessageSquare, User, LogOut, LayoutGrid, Box
 import { useTranslation } from 'react-i18next';
 import { ThemeToggle } from './ThemeToggle';
 import type { UserSettingsApiClient } from '../../../hooks/useUserSettings';
-import { isDesktop, openExternal } from '../../../platform';
+import { isDesktop, openExternal } from '../../../platform/index';
 
 function isStandaloneEdition(): boolean {
   const runtimeEdition = (window as { __APP_CONFIG__?: { RELEASE_EDITION?: string } }).__APP_CONFIG__?.RELEASE_EDITION;
@@ -14,6 +15,7 @@ function isStandaloneEdition(): boolean {
 
 export interface User {
   isLoggedIn?: boolean;
+  canAccessConsole?: boolean;
   name?: string;
   email?: string;
   token?: string;
@@ -53,6 +55,7 @@ export interface PublicHeaderProps {
 
   navigation?: Array<{ name: string; href: string }>;
 
+  brand?: { name: string; logo: string };
   signInUrl?: string;
 
   profileUrl?: string;
@@ -68,6 +71,7 @@ export function PublicHeader({
   currentLanguage,
   onToggleLanguage,
   navigation,
+  brand,
   signInUrl = '/sign-in',
   profileUrl = '/profile',
   onLogin,
@@ -75,6 +79,7 @@ export function PublicHeader({
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const enterprise = useEnterpriseBrand();
   const { t } = useTranslation('common');
   const navigate = useNavigate();
   const userMenuRef = useRef<HTMLDivElement>(null);
@@ -116,13 +121,13 @@ export function PublicHeader({
         return `${hubBase.replace(/\/$/, '')}/models`;
       },
     },
-    {
+    ...(user.canAccessConsole === false ? [] : [{
       name: t('common:console', 'Console'),
       icon: BarChart3,
       url: () => {
         return `${navigationConfig.consoleUrl}/dashboard`;
       },
-    },
+    }]),
   ] : [];
 
   const isStandalone = isStandaloneEdition();
@@ -168,8 +173,8 @@ export function PublicHeader({
     <header 
       className={`fixed top-0 left-0 right-0 ${Z_INDEX_CLASSES.FIXED_HEADER} transition-all duration-500 ease-out ${
         isScrolled 
-          ? 'bg-white/95 dark:bg-neutral-950/95 backdrop-blur-sm border-b border-neutral-200 dark:border-neutral-800 shadow-md' 
-          : 'bg-white/80 dark:bg-neutral-950/80 backdrop-blur-sm border-b border-neutral-200/50 dark:border-neutral-800/50'
+          ? 'bg-background/95 backdrop-blur-sm border-b border-neutral-200 dark:border-neutral-800 shadow-sm'
+          : 'bg-background/90 backdrop-blur-sm border-b border-neutral-200/50 dark:border-neutral-800/50'
       }`}
       style={{
         boxShadow: isScrolled ? '0 4px 12px rgba(10, 10, 10, 0.12)' : 'none',
@@ -189,23 +194,24 @@ export function PublicHeader({
               className="flex items-center gap-2 hover:opacity-80 transition-opacity"
             >
               <img 
-                src="/logo.svg" 
-                alt="GeniSpace Logo"
-                className="h-5 w-auto"
+                src={enterprise.logo ?? brand?.logo ?? "/logo.svg"}
+                alt={enterprise.name ?? brand?.name ?? "GeniSpace Logo"}
+                className="h-6 max-w-24 object-contain"
               />
-              <span className="font-display text-xl font-bold tracking-tight hidden sm:block text-neutral-900 dark:text-neutral-50">
-                GeniSpace
+              <span className="max-w-[18vw] truncate font-display text-xl font-bold tracking-tight hidden sm:block text-neutral-900 dark:text-neutral-50">
+                {enterprise.name ?? brand?.name ?? 'GeniSpace'}
               </span>
             </button>
           </div>
 
-          <div className="flex-shrink-0 hidden md:flex items-center gap-4">
+          <div className="flex-shrink-0 hidden xl:flex items-center gap-4">
             {navItems.length > 0 && (
               <>
                 <div className="flex items-center gap-6">
                   {navItems.map((item) => (
                     <button
                       key={item.name}
+                      aria-current={item.href === window.location.pathname ? 'page' : undefined}
                       onClick={() => {
                         if (isDesktop()) {
                           openExternal(item.href);
@@ -217,7 +223,7 @@ export function PublicHeader({
                     >
                       {item.name}
                       <span 
-                        className="absolute -bottom-1 left-0 h-0.5 transition-all duration-300 w-0 group-hover:w-full bg-gradient-to-r from-blue-400 to-purple-500"
+                        className="absolute -bottom-1 left-0 h-0.5 transition-all duration-300 w-0 group-hover:w-full bg-primary"
                       />
                     </button>
                   ))}
@@ -327,7 +333,7 @@ export function PublicHeader({
           </div>
 
           {/* Mobile Menu Button */}
-          <div className="flex items-center gap-3 md:hidden">
+          <div className="flex items-center gap-3 xl:hidden">
             <ThemeToggle apiClient={apiClient} />
 
             <button
@@ -340,6 +346,7 @@ export function PublicHeader({
             </button>
 
             <button
+              aria-expanded={isMenuOpen}
               onClick={() => setIsMenuOpen(!isMenuOpen)}
               className="p-2 rounded-lg hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors text-neutral-900 dark:text-neutral-50"
               title={t('common:header.menu', 'Menu')}
@@ -355,11 +362,12 @@ export function PublicHeader({
 
         {/* Mobile Menu */}
         {isMenuOpen && (
-          <div className="md:hidden py-6 border-t border-neutral-200 dark:border-neutral-800 absolute left-0 right-0 w-full transition-all duration-300 ease-out bg-white dark:bg-neutral-950 shadow-xl">
+          <div className="xl:hidden max-h-[calc(100dvh-4rem)] overflow-y-auto py-6 border-t border-neutral-200 dark:border-neutral-800 absolute left-0 right-0 w-full transition-all duration-300 ease-out bg-white dark:bg-neutral-950 shadow-xl">
             <div className="space-y-2 px-4">
               {navItems.length > 0 && navItems.map((item) => (
                 <button
                   key={item.name}
+                      aria-current={item.href === window.location.pathname ? 'page' : undefined}
                   onClick={() => {
                     window.location.href = item.href;
                     setIsMenuOpen(false);

@@ -50,7 +50,7 @@ export const SEMANTIC_COLORS = {
   },
 
   hover: {
-    primary: 'hover:bg-accent hover:text-accent-foreground',
+    primary: 'hover:bg-selection hover:text-selection-foreground',
     secondary: 'hover:bg-muted',
     error: 'hover:bg-red-100 dark:hover:bg-red-900/30 hover:text-red-600',
     success: 'hover:bg-green-100 dark:hover:bg-green-900/30 hover:text-green-600',

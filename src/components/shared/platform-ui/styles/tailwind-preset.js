@@ -23,6 +23,9 @@ const preset = {
     },
 
     extend: {
+      textColor: {
+        accent: { DEFAULT: 'hsl(var(--primary))' },
+      },
       // ---- Screens ----
       screens: {
         xxl: '1600px',
@@ -63,6 +66,33 @@ const preset = {
 
       // ---- Colors ----
       colors: {
+        icon: 'hsl(var(--icon))',
+        // Keep legacy utility shades in the same families as the semantic controls.
+        neutral: {
+          50: '#f8f9fc', 100: '#f0f2f7', 200: '#e3e7ef', 300: '#cdd4e1',
+          400: '#9ba8bf', 500: '#657289', 600: '#526078', 700: '#384258',
+          800: '#262c3d', 900: '#191e2c', 950: '#10131d',
+        },
+        // Compatibility ramp for pre-token controls. SaaS keeps its original RGB values.
+        blue: {
+          50: 'rgb(var(--gs-blue-50, 239 240 255) / <alpha-value>)',
+          100: 'rgb(var(--gs-blue-100, 228 230 255) / <alpha-value>)',
+          200: 'rgb(var(--gs-blue-200, 204 208 255) / <alpha-value>)',
+          300: 'rgb(var(--gs-blue-300, 179 185 255) / <alpha-value>)',
+          400: 'rgb(var(--gs-blue-400, 150 158 255) / <alpha-value>)',
+          500: 'rgb(var(--gs-blue-500, 99 107 233) / <alpha-value>)',
+          600: 'rgb(var(--gs-blue-600, 79 86 217) / <alpha-value>)',
+          700: 'rgb(var(--gs-blue-700, 65 73 191) / <alpha-value>)',
+          800: 'rgb(var(--gs-blue-800, 52 59 165) / <alpha-value>)',
+          900: 'rgb(var(--gs-blue-900, 44 49 86) / <alpha-value>)',
+          950: 'rgb(var(--gs-blue-950, 28 32 62) / <alpha-value>)',
+        },
+        action: {
+          DEFAULT: 'hsl(var(--action))',
+          hover: 'hsl(var(--action-hover))',
+          pressed: 'hsl(var(--action-pressed))',
+          foreground: 'hsl(var(--action-foreground))',
+        },
         // Brand ink palette
         ink: {
           black: '#171717',
@@ -71,9 +101,9 @@ const preset = {
           light: '#737373',
         },
         brand: {
-          primary: '#262626',
-          'primary-light': '#525252',
-          'primary-dark': '#171717',
+          primary: 'hsl(var(--primary))',
+          'primary-light': 'rgb(var(--gs-blue-600, 82 89 210) / <alpha-value>)',
+          'primary-dark': 'rgb(var(--gs-blue-800, 52 59 165) / <alpha-value>)',
         },
         paper: {
           light: '#FFFCF7',
@@ -82,9 +112,9 @@ const preset = {
         },
         surface: {
           DEFAULT: '#ffffff',
-          dark: '#0a0a0a',
-          darker: '#171717',
-          light: '#f3f4f6',
+          dark: '#10131d',
+          darker: '#191e2c',
+          light: '#f7f8fb',
         },
         content: {
           DEFAULT: '#111827',
@@ -92,10 +122,15 @@ const preset = {
           muted: '#4b5563',
           'dark-muted': '#d1d5db',
         },
+        selection: {
+          DEFAULT: 'hsl(var(--accent))',
+          foreground: 'hsl(var(--accent-foreground))',
+        },
+        // Legacy accent utilities include solid fills with white foregrounds.
         accent: {
-          DEFAULT: '#3b82f6',
-          light: '#60a5fa',
-          dark: '#2563eb',
+          DEFAULT: 'rgb(var(--gs-blue-600, 79 86 217) / <alpha-value>)',
+          light: 'rgb(var(--gs-blue-400, 150 158 255) / <alpha-value>)',
+          dark: 'rgb(var(--gs-blue-700, 65 73 191) / <alpha-value>)',
           foreground: '#ffffff',
         },
 

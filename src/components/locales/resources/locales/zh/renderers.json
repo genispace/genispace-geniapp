@@ -299,6 +299,12 @@
     "select_row": "选择该行"
   },
   "tree": {
+    "try_different_keywords": "请尝试其他关键词",
+    "search_results_found": "找到 {{count}} 条匹配结果",
+    "parent_node": "父节点",
+    "no_matching_nodes": "未找到匹配节点",
+    "no_data": "暂无数据",
+    "add_root_node": "添加根节点",
     "add_child_node": "添加子节点",
     "edit_node": "编辑节点",
     "delete_node": "删除节点",
@@ -429,6 +435,15 @@
     "enable_parameter_receiving_hint": "请在组件配置中开启参数接收功能"
   },
   "map_chart": {
+    "debug": {
+      "min_height": "计算样式最小高度",
+      "max_height": "计算样式最大高度",
+      "inline_height": "行内样式高度",
+      "height_type": "高度类型",
+      "expected_height": "预期高度",
+      "container_height": "容器高度（getBoundingClientRect）",
+      "computed_height": "计算样式高度"
+    },
     "loading_map_data": "正在加载地图数据...",
     "high": "高",
     "low": "低",

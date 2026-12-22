@@ -24,37 +24,44 @@
     font-size: 14px;
 
     /* Core semantic colors (light mode) */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 9%;                /* #171717 */
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 9%;
-    --primary: 217 91% 60%;               /* #3B82F6 (blue-500) */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 0 0% 96.1%;              /* #F5F5F5 */
-    --secondary-foreground: 0 0% 14.9%;   /* #262626 */
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 0 0% 25.1%;       /* #404040 (ink-medium) */
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;         /* #ef4444 */
+    color-scheme: light;
+    --icon: 217 17% 46%;
+    --background: 225 33.33% 97.65%;
+    --foreground: 222.22 29.67% 17.84%;
+    --card: 0 0.00% 100.00%;
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: 236.96 64.49% 58.04%;
+    --primary-foreground: 0 0.00% 100.00%;
+    --secondary: 222.86 30.43% 95.49%;
+    --secondary-foreground: 217.71 19.77% 34.71%;
+    --muted: 217.50 40.00% 96.08%;
+    --muted-foreground: 217.06 15.04% 44.31%;
+    --accent: 236.25 100.00% 96.86%;
+    --accent-foreground: 236.19 49.61% 50.20%;
+    --destructive: 351.84 61.51% 46.86%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 217 91% 60%;
-    --radius: 0.5rem;
+    --border: 220 27.27% 91.37%;
+    --input: 219 25.00% 84.31%;
+    --ring: 236.96 64.49% 58.04%;
+    --radius: 0.625rem;
+    /* Filled actions share the brand hue. Selections use accent surfaces. */
+    --action: var(--primary);
+    --action-hover: 236.19 49.61% 50.20%;
+    --action-pressed: 236.28 52.07% 42.55%;
+    --action-foreground: var(--primary-foreground);
 
     /* Status semantic colors (light mode) — consumed via the Tailwind preset
        as `text-status-warning`, `bg-status-warning/10`, `border-status-info/40`, etc. */
-    --status-warning: 38 92% 50%;               /* #f59e0b (amber-500) */
-    --status-warning-foreground: 26 83% 14%;    /* amber-950 – dark text on amber fill */
-    --status-success: 161 94% 30%;              /* #059669 (emerald-600) */
-    --status-success-foreground: 0 0% 100%;
-    --status-info: 200 98% 39%;                 /* #0284c7 (sky-600) */
-    --status-info-foreground: 0 0% 100%;
-    --status-error: 0 84.2% 60.2%;              /* mirrors --destructive */
-    --status-error-foreground: 0 0% 100%;
+    --status-warning: 30.43 87.34% 30.98%;
+    --status-warning-foreground: 0 0.00% 100.00%;
+    --status-success: 160.91 87.30% 24.71%;
+    --status-success-foreground: 0 0.00% 100.00%;
+    --status-info: var(--accent-foreground);
+    --status-info-foreground: 0 0.00% 100.00%;
+    --status-error: 351.84 61.51% 46.86%;
+    --status-error-foreground: 0 0.00% 100.00%;
 
     /* Font size scale (14px root) */
     --font-size-xs: 0.75rem;
@@ -72,55 +79,61 @@
     --line-height-relaxed: 1.5;
 
     /* Sidebar */
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 0 0% 9%;
-    --sidebar-primary: 0 0% 9%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 96.1%;
-    --sidebar-accent-foreground: 0 0% 9%;
-    --sidebar-border: 0 0% 89.8%;
-    --sidebar-ring: 0 0% 9%;
+    --sidebar-background: 225 40.00% 98.04%;
+    --sidebar-foreground: var(--secondary-foreground);
+    --sidebar-primary: var(--accent-foreground);
+    --sidebar-primary-foreground: 0 0.00% 100.00%;
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
   }
 
   .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 84.2% 60.2%;
+    color-scheme: dark;
+    --icon: 222 24% 71%;
+    --background: 226.15 28.89% 8.82%;
+    --action: var(--primary);
+    --action-hover: 235.16 100.00% 87.84%;
+    --action-pressed: 235.43 100.00% 79.41%;
+    --action-foreground: var(--primary-foreground);
+    --foreground: 224 48.39% 93.92%;
+    --card: 224.21 27.54% 13.53%;
+    --card-foreground: var(--foreground);
+    --popover: 223.64 25.58% 16.86%;
+    --popover-foreground: var(--foreground);
+    --primary: 235.56 100.00% 84.12%;
+    --primary-foreground: 232.50 43.24% 14.51%;
+    --secondary: 224.35 23.23% 19.41%;
+    --secondary-foreground: 222.50 37.50% 87.45%;
+    --muted: 221.74 24.73% 18.24%;
+    --muted-foreground: 221.14 25.93% 73.53%;
+    --accent: 232.86 32.31% 25.49%;
+    --accent-foreground: 235.79 100.00% 88.82%;
+    --destructive: 349.79 59.00% 46.86%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
+    --border: 221.38 23.20% 24.51%;
+    --input: 221.82 18.44% 35.10%;
+    --ring: 235.56 100.00% 84.12%;
 
     /* Status semantic colors (dark mode) — brighter hues for dark surfaces */
-    --status-warning: 43 96% 56%;               /* #fbbf24 (amber-400) */
-    --status-warning-foreground: 26 83% 14%;
-    --status-success: 158 64% 52%;              /* #34d399 (emerald-400) */
-    --status-success-foreground: 165 91% 9%;    /* emerald-950 */
-    --status-info: 198 93% 60%;                 /* #38bdf8 (sky-400) */
-    --status-info-foreground: 204 80% 16%;      /* sky-950 */
-    --status-error: 0 84.2% 60.2%;
-    --status-error-foreground: 0 0% 100%;
+    --status-warning: 36.73 89.09% 67.65%;
+    --status-warning-foreground: 37.78 57.45% 9.22%;
+    --status-success: 158.06 65.05% 59.61%;
+    --status-success-foreground: 162 65.22% 9.02%;
+    --status-info: var(--accent-foreground);
+    --status-info-foreground: 232.50 43.24% 14.51%;
+    --status-error: 351.27 100.00% 78.43%;
+    --status-error-foreground: 344.52 56.36% 10.78%;
 
-    --sidebar-background: 0 0% 9%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 0 0% 98%;
-    --sidebar-primary-foreground: 0 0% 9%;
-    --sidebar-accent: 0 0% 14.9%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 0 0% 14.9%;
-    --sidebar-ring: 0 0% 83.1%;
+    --sidebar-background: 225 28.57% 10.98%;
+    --sidebar-foreground: var(--secondary-foreground);
+    --sidebar-primary: var(--accent-foreground);
+    --sidebar-primary-foreground: 232.50 43.24% 14.51%;
+    --sidebar-accent: var(--accent);
+    --sidebar-accent-foreground: var(--accent-foreground);
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--ring);
   }
 
   * {
@@ -134,6 +147,11 @@
 
   h1, h2, h3, h4, h5, h6 {
     @apply font-semibold tracking-tight;
+  }
+
+  :where(a, button, [role="button"], [tabindex="0"]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
   }
 
   /* Date-input browser reset */
@@ -196,13 +214,7 @@
   }
 
   .glass-button-primary {
-    @apply backdrop-blur-lg bg-gradient-to-br from-brand-primary/90 to-brand-primary-light/90
-           hover:from-brand-primary/95 hover:to-brand-primary-light/95
-           text-white border border-white/20
-           shadow-md hover:shadow-lg
-           dark:from-neutral-50/90 dark:to-neutral-100/90
-           dark:hover:from-neutral-50/95 dark:hover:to-neutral-100/95
-           transition-all duration-300 rounded-xl px-5 py-2 font-medium;
+    @apply btn btn-primary;
   }
 
   .glass-button-secondary {
@@ -265,92 +277,101 @@
   /* ---- Button system ---- */
 
   .btn {
-    @apply inline-flex items-center justify-center whitespace-nowrap rounded-xl
-           h-9 px-4 py-2 text-sm font-medium
-           transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
+    @apply inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg
+           h-[36px] px-4 py-2 text-[13px] font-medium
+           transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
            disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed
            focus-visible:ring-offset-2 dark:focus-visible:ring-offset-neutral-950;
   }
 
   .btn-primary {
-    @apply bg-blue-500 dark:bg-neutral-50 text-white dark:text-neutral-950
-           shadow-sm hover:shadow-md hover:bg-blue-600 dark:hover:bg-white
-           active:bg-blue-700 dark:active:bg-neutral-100 transition-all duration-300;
+    @apply bg-action text-action-foreground shadow-sm hover:bg-action-hover active:bg-action-pressed;
   }
 
   .btn-secondary {
-    @apply bg-neutral-100 dark:bg-neutral-800 text-neutral-800 dark:text-neutral-50
-           shadow-sm hover:shadow-md hover:bg-neutral-200 dark:hover:bg-neutral-700
-           active:bg-neutral-300 dark:active:bg-neutral-900
-           hover:text-neutral-900 dark:hover:text-neutral-50
-           active:text-neutral-950 dark:active:text-neutral-50 transition-all duration-300;
+    @apply bg-secondary text-secondary-foreground hover:bg-muted hover:text-foreground active:bg-selection;
   }
 
   .btn-outline {
-    @apply border border-neutral-300 dark:border-neutral-700
-           text-neutral-700 dark:text-neutral-300
-           hover:bg-neutral-100 dark:hover:bg-neutral-800
-           active:bg-neutral-200 dark:active:bg-neutral-700
-           transition-all duration-300;
+    @apply border border-input bg-card text-secondary-foreground hover:bg-muted hover:text-foreground active:bg-selection;
+  }
+
+  .btn-soft {
+    @apply bg-selection text-selection-foreground hover:bg-primary/15 active:bg-primary/20;
   }
 
   .btn-ghost {
-    @apply text-neutral-700 dark:text-neutral-300
-           hover:bg-neutral-100 dark:hover:bg-neutral-800
-           active:bg-neutral-200 dark:active:bg-neutral-700
-           transition-all duration-300;
+    @apply bg-transparent text-secondary-foreground hover:bg-muted hover:text-foreground active:bg-selection;
   }
 
   .btn-subtle {
-    @apply bg-transparent text-neutral-600 dark:text-neutral-400
-           hover:bg-neutral-50 dark:hover:bg-neutral-800/50
-           active:bg-neutral-100 dark:active:bg-neutral-700/50
-           transition-all duration-300;
+    @apply bg-transparent text-muted-foreground hover:bg-muted hover:text-foreground active:bg-selection;
   }
 
   .btn-destructive {
-    @apply bg-red-600 dark:bg-red-700 text-white
-           shadow-sm hover:shadow-md hover:bg-red-700 dark:hover:bg-red-600
-           active:bg-red-800 dark:active:bg-red-800
-           transition-all duration-300;
+    @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-red-700 active:bg-red-800;
   }
 
   .btn-danger {
-    @apply bg-red-600 dark:bg-red-700 text-white
-           shadow-sm hover:shadow-md hover:bg-red-700 dark:hover:bg-red-600
-           active:bg-red-800 dark:active:bg-red-800
-           transition-all duration-300;
+    @apply bg-destructive text-destructive-foreground shadow-sm hover:bg-red-700 active:bg-red-800;
+  }
+
+  :where(svg.lucide[stroke-width="2"]) { stroke-width: 1.75; }
+  :where(.gs-button, .btn) > svg.lucide { color: inherit; }
+  :is(.gs-button, .btn):where([aria-disabled="true"]) { opacity: .5; cursor: not-allowed; }
+  .gs-metric-icon { @apply bg-muted text-icon; }
+  .gs-metric-value { @apply text-foreground font-semibold tabular-nums; }
+
+  .btn > svg { flex-shrink: 0; pointer-events: none; }
+  .btn > svg:where(:not([class*="w-"],[class*="size-"])) { width: 1rem; height: 1rem; }
+  :is(.btn, .gs-button):where(:not([disabled])) { cursor: pointer; }
+  :is(.btn, .gs-button):focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) {
+    :is(.btn, .gs-button) { transition: none; }
+  }
+  .gs-partner { background: linear-gradient(180deg, hsl(var(--muted) / .54), transparent 21rem); }
+  .gs-partner :where(.gs-heading) { letter-spacing: -.03em; }
+  .gs-partner .gs-metric {
+    border: 1px solid hsl(var(--border) / .86);
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgb(24 36 75 / .04), 0 10px 22px -19px rgb(24 36 75 / .19);
+  }
+  .gs-partner :where(h2, h3, h4) { overflow-wrap: anywhere; }
+  .gs-partner :where(td, dd, time) { font-variant-numeric: tabular-nums; }
+  .gs-partner :where(input, select) { min-width: 0; }
+  @media (max-width: 639px) {
+    .gs-partner :is(.btn, .gs-button) { min-height: 42px; }
+    .gs-partner :where(input, select) { font-size: 16px; }
   }
 
   .btn-link {
-    @apply text-blue-600 dark:text-blue-400 underline-offset-4 hover:underline
-           transition-all duration-300;
+    @apply bg-transparent text-primary underline-offset-4 hover:underline;
   }
 
   /* Button sizes */
-  .btn-sm { @apply h-8 rounded-lg px-3 text-xs; }
+  .btn-sm { @apply h-[32px] rounded-lg px-3 text-[12px]; }
   .btn-lg { @apply h-10 rounded-xl px-8; }
-  .btn-icon { @apply h-9 w-9 p-0; }
+  .btn-icon { @apply h-[36px] w-[36px] p-0; }
   /* 小尺寸图标按钮，用于 sidebar 折叠等需要紧凑样式的场景 */
   .btn-icon-sm { @apply h-6 w-6 p-0; }
 
   /* ---- Card ---- */
 
   .card {
-    @apply p-6 rounded-lg border border-neutral-200 dark:border-neutral-800
+    @apply p-6 rounded-2xl border border-border
            bg-white dark:bg-neutral-900 shadow-sm dark:shadow-neutral-900/30;
   }
 
   /* ---- Input ---- */
-  /* 与 .btn 统一为 h-9 (36px)，保证与同排按钮、.btn-icon 等高对齐 */
+  /* 与 .btn 统一为 36px，保证与同排按钮、.btn-icon 等高对齐 */
   .input {
-    @apply flex h-9 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm
+    @apply flex h-[36px] w-full rounded-lg border border-input bg-background px-3 py-2 text-[13px]
            placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2
            focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50
            dark:bg-neutral-900 dark:border-neutral-800 dark:focus-visible:ring-neutral-700;
   }
 
-  /* ---- Toolbar row: 输入框 + 按钮同一行时使用 flex items-center gap-2，input/btn 已统一 h-9 ---- */
+  /* ---- Toolbar row: 输入框 + 按钮同一行时使用 flex items-center gap-2，input/btn 已统一 36px ---- */
 
   /* ---- 视图切换 (Grid/List) ---- */
   /* 无外框，与工具栏其他按钮视觉统一 */
@@ -359,7 +380,285 @@
   }
 
   .view-toggle-active {
-    @apply bg-neutral-100 dark:bg-neutral-800 text-blue-600 dark:text-blue-400;
+    @apply bg-selection text-selection-foreground hover:bg-primary/15 hover:text-selection-foreground;
+  }
+
+  /* Platform pages only. Embedded app content and user-authored canvases
+     keep their own table and heading styles. */
+  .gs-page {
+    @apply min-w-0 max-w-full px-4 py-5 sm:px-6 sm:py-7 lg:px-10;
+  }
+
+  .gs-workspace-horizon {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 72% 8%, #fff8e8, transparent 35%),
+      linear-gradient(100deg, #f3f5fd, #cdd8fe);
+  }
+  .dark .gs-workspace-horizon { background: #252a48; }
+  .gs-workspace-horizon svg[data-ribbon] {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .dark .gs-workspace-horizon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(100deg, #171922 12%, transparent);
+    pointer-events: none;
+  }
+  :is(.gs-workspace-horizon, .gs-auth-wave) [data-ribbon] * { transition: none; }
+  .gs-ribbon-light { display: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.gs-workspace-horizon, .gs-auth-wave)::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      inset: 0 0 0 42%;
+      pointer-events: none;
+      background: radial-gradient(ellipse at 55% 55%, #fffefaad, transparent 60%);
+      animation: gs-horizon-glow 12s ease-in-out infinite alternate;
+    }
+    .dark :is(.gs-workspace-horizon, .gs-auth-wave)::before {
+      background: radial-gradient(ellipse at 55% 55%, #767fff4d, transparent 60%);
+    }
+    :is(.gs-workspace-horizon, .gs-auth-wave) [data-ribbon] > g {
+      animation: gs-swell 7s ease-in-out infinite alternate;
+    }
+    :is(.gs-workspace-horizon, .gs-auth-wave) [data-ribbon] > g:nth-of-type(2) { animation-duration: 9s; animation-delay: -6s; }
+    :is(.gs-workspace-horizon, .gs-auth-wave) [data-ribbon] > g:nth-of-type(3) { animation-duration: 11s; animation-delay: -9s; }
+    @supports (d: path("M0 0 L1 1")) {
+      [data-ribbon] path { animation: gs-crest 6s ease-in-out infinite alternate; }
+    }
+    .gs-ribbon-light { display: inline; }
+    .gs-ribbon-light > g {
+      stroke-width: 1.6;
+      stroke-dasharray: 85 1100;
+      animation: gs-ribbon-pass 9s linear infinite;
+    }
+    .gs-ribbon-light > g:nth-child(2) { animation-delay: -8.4s; }
+    .gs-ribbon-light > g:nth-child(3) { animation-delay: -4s; animation-duration: 11s; }
+    .gs-workspace-horizon:focus-within::before,
+    :is(.gs-auth, .gs-transition):focus-within .gs-auth-wave::before,
+    :is(.gs-workspace-horizon, .gs-auth, .gs-transition):focus-within [data-ribbon] * { animation-play-state: paused; }
+  }
+  @keyframes gs-crest {
+    from { d: var(--trough); }
+    to { d: var(--crest); }
+  }
+  @keyframes gs-swell {
+    from { transform: translate(-1.5%, 7%); }
+    to { transform: translate(1%, 2%); }
+  }
+  @keyframes gs-horizon-glow {
+    from { transform: translateX(-22%); opacity: .45; }
+    to { transform: translateX(15%); opacity: .95; }
+  }
+  @keyframes gs-ribbon-pass {
+    0% { stroke-dashoffset: -175; opacity: 0; }
+    22% { opacity: .9; }
+    65%, 100% { stroke-dashoffset: -1020; opacity: 0; }
+  }
+
+  /* Keep the wave out of the document flow even when the keyboard opens. */
+  .gs-auth {
+    isolation: isolate;
+    background: linear-gradient(to bottom, hsl(var(--muted) / .4), hsl(var(--background)));
+  }
+  .gs-auth-centered { padding: 5rem 1rem 2rem; }
+  .gs-auth-wave {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    background: radial-gradient(ellipse at 18% 0%, hsl(var(--primary) / .09), transparent 58%),
+      linear-gradient(155deg, hsl(var(--background)) 42%, hsl(var(--sidebar-background)));
+  }
+  .gs-auth-wave svg {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 135%;
+    height: min(34svh, 320px);
+    opacity: .52;
+  }
+  .gs-auth-wave.gs-auth-wave-panel {
+    position: absolute;
+    background: radial-gradient(ellipse at 72% 8%, #fff8e8, transparent 35%),
+      linear-gradient(100deg, #f3f5fd, #cdd8fe);
+  }
+  .dark .gs-auth-wave-panel {
+    background: linear-gradient(100deg, #171922 12%, transparent), #252a48;
+  }
+  :root[data-enterprise-palette] :is(.gs-auth-wave-panel, .gs-workspace-horizon) {
+    background:
+      radial-gradient(ellipse at 74% 5%, hsl(var(--card) / .85), transparent 42%),
+      linear-gradient(105deg, hsl(var(--primary) / .04), hsl(var(--primary) / .22)),
+      hsl(var(--background));
+  }
+  :root[data-enterprise-palette] [data-ribbon] stop { stop-color: hsl(var(--primary)); }
+  :root[data-enterprise-palette] [data-ribbon] stop:nth-child(2) {
+    stop-color: color-mix(in srgb, hsl(var(--primary)) 66%, hsl(var(--background)));
+  }
+  .gs-auth-wave-panel svg {
+    width: 145%;
+    height: min(42svh, 420px);
+    opacity: .76;
+    mask-image: linear-gradient(transparent, black 46%);
+  }
+  .dark .gs-auth-wave svg { opacity: .38; }
+  .dark .gs-auth-wave-panel svg { opacity: .62; }
+  .gs-auth-wave::before { top: 46%; }
+  @media (min-width: 1024px) {
+    .gs-auth-wave-mobile { display: none; }
+  }
+  @media (max-width: 1023px) {
+    .gs-auth-wave svg {
+      width: 155%;
+      height: clamp(100px, min(40vw, 23svh), 210px);
+      mask-image: linear-gradient(transparent, black 60%);
+    }
+    /* A long registration form covers the bottom edge on phones. */
+    .gs-auth-register .gs-auth-wave-mobile svg {
+      top: 0;
+      bottom: auto;
+      left: 0;
+      right: auto;
+      height: min(32vw, 120px, 22svh);
+      transform: rotate(180deg);
+      mask-image: linear-gradient(transparent 8%, black 85%);
+    }
+    .gs-auth-wave [data-ribbon] > g > g > path:nth-child(even),
+    .gs-auth-wave [data-ribbon] > g > path:nth-child(even) { display: none; }
+  }
+  @media (max-height: 540px) {
+    .gs-auth-wave svg { height: 21svh; opacity: .28; }
+  }
+
+  /* Full-page handoffs share the workspace illustration. Tall forms scroll
+     from the top even when the on-screen keyboard shortens the viewport. */
+  .gs-transition {
+    @apply flex min-h-dvh flex-col items-center overflow-y-auto px-4 py-8 text-foreground;
+    background: url('./horizon.svg') center bottom / 135% min(34vh, 320px) no-repeat,
+      radial-gradient(ellipse at 20% 5%, hsl(var(--primary) / .065), transparent 55%),
+      linear-gradient(155deg, hsl(var(--background)) 32%, hsl(var(--sidebar-background)));
+  }
+  .gs-transition:has(> .gs-auth-wave) { isolation: isolate; background: hsl(var(--background)); }
+  .gs-transition > :first-child:not(.gs-auth-wave),
+  .gs-transition > .gs-auth-wave + * { margin-top: auto; }
+  .gs-transition > :last-child { margin-bottom: auto; }
+  .gs-transition > :not(.gs-auth-wave) { min-width: 0; max-width: min(100%, 30rem); overflow-wrap: anywhere; }
+  .gs-transition > .gs-receipt, .gs-transition .gs-surface {
+    @apply w-full rounded-[22px] border border-border bg-card text-card-foreground;
+    box-shadow: 0 2px 5px rgb(28 35 58 / .035), 0 20px 64px -26px rgb(24 36 75 / .22);
+  }
+  .gs-receipt { @apply p-6 sm:p-8; }
+  .gs-transition :is(h1,h2,h3) { letter-spacing: -.025em; }
+  .gs-transition .gs-signal {
+    @apply mx-auto mb-4 grid size-12 place-items-center rounded-2xl border bg-background text-primary shadow-sm;
+  }
+  .gs-transition .gs-signal svg { width: 23px; height: 23px; }
+  .gs-transition :is(input:not([type=checkbox]), select) { min-width: 0; }
+  .gs-auth .card {
+    box-shadow: 0 1px 3px rgb(27 34 61 / .035), 0 14px 48px -24px rgb(31 40 78 / .2);
+  }
+  .gs-page :where(th) { letter-spacing: .005em; }
+  .gs-page :where(tbody td) { line-height: 1.5; }
+  .gs-page :where(tbody tr:focus-within) { background: hsl(var(--primary) / .04); }
+  .gs-page .gs-launcher {
+    transition: border-color .18s, box-shadow .18s, transform .18s;
+    box-shadow: 0 2px 5px rgb(28 35 58 / .03);
+  }
+  .gs-page .gs-launcher:focus-within { border-color: hsl(var(--ring) / .65); }
+  @media (hover: hover) {
+    .gs-page .gs-launcher:hover {
+      border-color: hsl(var(--ring) / .38);
+      box-shadow: 0 12px 24px -12px rgb(24 36 75 / .16);
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .gs-page .gs-launcher:hover { transform: translateY(-2px); }
+  }
+  @media (max-width: 639px) {
+    .gs-transition :is(input:not([type=checkbox]),select,button:not(.btn-icon)) {
+      min-height: 44px;
+    }
+    .gs-transition :is(input:not([type=checkbox]),select) { font-size: 16px; }
+    .gs-transition { background-size: 235% 19vh, cover, cover; }
+    .gs-page :where(.gs-tab) { min-height: 44px; }
+  }
+
+  .gs-heading {
+    @apply text-[23px] leading-tight tracking-tight font-semibold text-foreground sm:text-[28px];
+    overflow-wrap: anywhere;
+  }
+
+  .gs-page :where(table) { font-variant-numeric: tabular-nums; }
+  .gs-page :where(thead) { @apply bg-muted/50 text-muted-foreground; }
+  .gs-page :where(tbody tr) { @apply transition-colors hover:bg-muted/40; }
+
+  @media (max-width: 767px) {
+    :is(.gs-page, form, [role="dialog"], .gs-drawer) :is(
+      textarea, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])
+    ) {
+      font-size: 16px;
+    }
+    .gs-drawer .gs-nav-item,
+    [data-radix-popper-content-wrapper] :is([role="option"], [role^="menuitem"]),
+    [role="dialog"] :is(.btn, [role="combobox"]) {
+      min-height: 44px;
+    }
+  }
+
+  body:has(.gs-drawer[open]) { overflow: hidden; }
+  .gs-drawer > aside {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: calc(100% - 4rem);
+    overflow: auto;
+    border: 0;
+  }
+  .gs-drawer > aside > button { display: none; }
+
+  .gs-nav-item {
+    @apply min-h-[40px] rounded-lg text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:bg-sidebar-accent hover:text-foreground;
+  }
+
+  .gs-nav-compact {
+    @apply flex flex-col items-center gap-1 px-1 py-3;
+  }
+  .gs-nav-compact > div { width: 100%; }
+  .gs-nav-compact .gs-nav-item {
+    @apply mx-auto flex size-11 shrink-0 items-center justify-center rounded-xl p-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring;
+  }
+  .gs-nav-compact .gs-nav-item svg { @apply size-5; }
+
+  .gs-nav-compact [aria-current="page"],
+  .gs-nav-selected {
+    @apply bg-sidebar-accent text-sidebar-accent-foreground font-semibold hover:text-sidebar-accent-foreground;
+  }
+
+  .gs-tab {
+    @apply inline-flex items-center justify-center border-b-2 border-transparent px-2 py-3 text-[13px] font-medium text-muted-foreground hover:text-foreground;
+  }
+
+  .gs-tab[aria-pressed="true"] {
+    @apply border-primary text-selection-foreground font-semibold;
+  }
+
+  @media (max-width: 767px) {
+    .gs-auth :is(input:not([type="checkbox"]):not([type="radio"]), button[type="submit"]) {
+      min-height: 44px;
+      font-size: 16px;
+    }
   }
 
   /* ---- Layout ---- */
@@ -429,12 +728,12 @@
   [data-radix-dialog-content] textarea,
   [role="dialog"] select,
   [data-radix-dialog-content] select {
-    @apply dark:bg-neutral-900 dark:border-neutral-600;
+    @apply dark:bg-background dark:border-input;
   }
 
   [role="dialog"] [data-radix-select-trigger],
   [data-radix-dialog-content] [data-radix-select-trigger] {
-    @apply dark:bg-neutral-900 dark:border-neutral-600;
+    @apply dark:bg-background dark:border-input;
   }
 }
 
@@ -612,4 +911,30 @@
 .dark .chart-container .recharts-tooltip-cursor {
   fill: hsl(var(--muted));
   opacity: 0.5;
+}
+
+/* Sectioned cards delegate spacing to their header, body and footer. */
+.card.p-0 { padding: 0; }
+
+@media (min-width: 1024px) {
+  .gs-desktop-content table:not(:where(.prose *, [contenteditable] *)) > thead {
+    background: hsl(var(--muted) / .65);
+    color: hsl(var(--muted-foreground));
+  }
+
+  .gs-desktop-content table:not(:where(.prose *, [contenteditable] *)) > thead > tr {
+    background: transparent;
+  }
+
+  .gs-desktop-content table:not(:where(.prose *, [contenteditable] *)) > thead > tr > th {
+    height: 40px;
+    padding-block: 9px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+    letter-spacing: .005em;
+    text-transform: none;
+    color: hsl(var(--muted-foreground));
+    vertical-align: middle;
+  }
 }

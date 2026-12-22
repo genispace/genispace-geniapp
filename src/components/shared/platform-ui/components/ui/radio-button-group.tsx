@@ -68,8 +68,8 @@ export const RadioButtonGroup: React.FC<RadioButtonGroupProps> = ({
               : cn(
                   "inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md border cursor-pointer transition-colors",
                   isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                    : "bg-background text-foreground border-border hover:bg-accent hover:text-accent-foreground"
+                    ? "bg-selection text-selection-foreground border-primary/40"
+                    : "bg-background text-foreground border-border hover:bg-selection hover:text-selection-foreground"
                 );
 
             const handleToggle = (e: React.MouseEvent | React.ChangeEvent) => {
@@ -122,8 +122,8 @@ export const RadioButtonGroup: React.FC<RadioButtonGroupProps> = ({
               : cn(
                   "inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-md border cursor-pointer transition-colors",
                   isSelected
-                    ? "bg-primary text-primary-foreground border-primary shadow-sm"
-                    : "bg-background text-foreground border-border hover:bg-accent hover:text-accent-foreground"
+                    ? "bg-selection text-selection-foreground border-primary/40"
+                    : "bg-background text-foreground border-border hover:bg-selection hover:text-selection-foreground"
                 );
 
             return (

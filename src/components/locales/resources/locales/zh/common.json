@@ -253,6 +253,8 @@
     "duration_format": "{{hours}}小时{{minutes}}分{{seconds}}秒"
   },
   "logout_notification": {
+    "failed": "登录信息清理失败，请允许访问浏览器存储后重试。",
+    "completed": "已退出当前应用",
     "processing": "正在处理登出通知..."
   },
   "error_boundary": {
@@ -537,6 +539,10 @@
     "load_more": "加载更多 ({{count}} 项)"
   },
   "require_auth": {
+    "technical_details": "技术详情",
+    "error_hint": "请重新登录，或稍后重试。",
+    "incomplete": "登录链接不完整或已失效，请重新登录。",
+    "login_unavailable": "暂时无法连接登录服务，请重试。",
     "initializing": "正在初始化...",
     "processing_sso": "处理 SSO 登录...",
     "processing_token": "正在处理登录凭证...",

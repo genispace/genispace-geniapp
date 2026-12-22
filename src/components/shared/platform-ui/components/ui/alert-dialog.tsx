@@ -1,5 +1,5 @@
 import * as React from "react";
-import { ModalContainer } from "./modal-container";
+import { ModalContainer } from './modal-container';
 import { CheckCircle, XCircle, AlertTriangle, Info } from "lucide-react";
 import { cn } from '@genispace/shared-utils';
 import { useTranslation } from "react-i18next";
@@ -13,26 +13,11 @@ const AlertIcons: Record<AlertType, React.ComponentType<{ className?: string }>>
   info: Info,
 };
 
-const AlertStyles: Record<AlertType, {
-  iconColor: string;
-  buttonColor: string;
-}> = {
-  success: {
-    iconColor: "text-green-500 dark:text-green-400",
-    buttonColor: "bg-green-600 hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600",
-  },
-  error: {
-    iconColor: "text-red-500 dark:text-red-400", 
-    buttonColor: "bg-red-600 hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-600",
-  },
-  warning: {
-    iconColor: "text-orange-500 dark:text-orange-400",
-    buttonColor: "bg-orange-600 hover:bg-orange-700 dark:bg-orange-500 dark:hover:bg-orange-600",
-  },
-  info: {
-    iconColor: "text-brand-primary dark:text-neutral-400",
-    buttonColor: "bg-brand-primary-light hover:bg-brand-primary dark:bg-brand-primary dark:hover:bg-brand-primary-light",
-  },
+const AlertStyles: Record<AlertType, { iconColor: string; buttonColor: string }> = {
+  success: { iconColor: "text-status-success", buttonColor: "btn-primary" },
+  error: { iconColor: "text-status-error", buttonColor: "btn-destructive" },
+  warning: { iconColor: "text-status-warning", buttonColor: "btn-primary" },
+  info: { iconColor: "text-status-info", buttonColor: "btn-primary" },
 };
 
 interface AlertDialogProps {
@@ -138,7 +123,7 @@ export const AlertDialog: React.FC<AlertDialogProps> = ({
               type="button"
               onClick={handleCancel}
               disabled={loading}
-              className="px-4 py-2 text-sm font-medium text-neutral-700 dark:text-neutral-200 bg-white dark:bg-neutral-800 border border-neutral-300 dark:border-neutral-600 rounded-lg hover:bg-neutral-50 dark:hover:bg-neutral-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="btn btn-outline"
             >
               {defaultCancelText}
             </button>
@@ -148,13 +133,10 @@ export const AlertDialog: React.FC<AlertDialogProps> = ({
             type="button"
             onClick={handleConfirm}
             disabled={loading}
-            className={cn(
-              "px-4 py-2 text-sm font-medium text-white dark:text-white rounded-lg transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-white dark:focus:ring-offset-neutral-900 shadow-sm",
-              styles.buttonColor
-            )}
+            className={cn("btn", styles.buttonColor)}
           >
             {loading && (
-              <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              <div className="w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin" />
             )}
             {defaultConfirmText}
           </button>

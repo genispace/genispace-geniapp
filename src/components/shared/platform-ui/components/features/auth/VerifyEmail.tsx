@@ -1,3 +1,5 @@
+import { BrandIdentity } from '../../../branding';
+import { HorizonRibbon } from '../../ui/horizon-ribbon';
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { CheckCircle, AlertCircle, Mail } from 'lucide-react';
@@ -65,12 +67,14 @@ export const VerifyEmail: React.FC<VerifyEmailProps> = ({
   }, [token, navigate, t, onVerifyEmail]);
 
   return (
-    <div className={`min-h-screen flex items-center justify-center bg-surface dark:bg-surface-darker relative ${className}`}>
+    <div className={`gs-auth gs-auth-centered min-h-dvh flex items-center justify-center bg-surface dark:bg-surface-darker relative ${className}`}>
+      <HorizonRibbon placement="page" />
       <AuthControlButtons
         theme={theme}
         onToggleTheme={onToggleTheme}
       />
       <div className="max-w-md w-full p-8 bg-white dark:bg-surface-dark shadow-lg rounded-xl">
+        <BrandIdentity />
         <div className="text-center mb-6">
           <Mail className="w-12 h-12 text-accent mx-auto mb-4" />
           <h1 className="text-2xl font-bold">{t('verifyEmail.title')}</h1>
@@ -79,7 +83,7 @@ export const VerifyEmail: React.FC<VerifyEmailProps> = ({
         {isValidating ? (
           <div className="text-center p-4">
             <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-accent"></div>
-            <p className="mt-4 text-content-muted dark:text-content-dark-muted">
+            <p className="mt-4 text-muted-foreground">
               {t('verifyEmail.validating')}
             </p>
           </div>
@@ -89,10 +93,10 @@ export const VerifyEmail: React.FC<VerifyEmailProps> = ({
               <CheckCircle className="w-8 h-8 text-green-600 dark:text-green-400" />
             </div>
             <h2 className="text-xl font-medium">{t('verifyEmail.success.title')}</h2>
-            <p className="text-content-muted dark:text-content-dark-muted">
+            <p className="text-muted-foreground">
               {t('verifyEmail.success.message')}
             </p>
-            <p className="text-sm text-content-muted dark:text-content-dark-muted">
+            <p className="text-sm text-muted-foreground">
               {t('verifyEmail.success.redirect')}
             </p>
             <button
@@ -108,8 +112,8 @@ export const VerifyEmail: React.FC<VerifyEmailProps> = ({
               <AlertCircle className="w-8 h-8 text-red-600 dark:text-red-400" />
             </div>
             <h2 className="text-xl font-medium">{t('verifyEmail.error.title')}</h2>
-            <p className="text-red-500">{error}</p>
-            <p className="text-content-muted dark:text-content-dark-muted">
+            <p className="text-red-600 dark:text-red-400">{error}</p>
+            <p className="text-muted-foreground">
               {t('verifyEmail.error.message')}
             </p>
             <button

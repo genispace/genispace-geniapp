@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useMobileViewport } from '@/hooks/useMobileViewport';
-import { useGrid24FillCell } from '@/layout/grid24CellContext';
-import { useMobileFlowLayout } from '@/mobile/mobileFlowLayoutContext';
+import { useMobileViewport } from '../../hooks/useMobileViewport';
+import { useGrid24FillCell } from '../../layout/grid24CellContext';
+import { useMobileFlowLayout } from '../../mobile/mobileFlowLayoutContext';
 import { useStickyHeaderClone } from '../shared/useStickyHeaderClone';
 import { TableEmptyStateWithChromeInsets } from '../shared/TableEmptyStateWithChromeInsets';
 import i18n from 'i18next';
-import { processInsertDataWithAutoId } from '@/utils/autoIdUtils';
+import { processInsertDataWithAutoId } from '../../utils/autoIdUtils';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { 
   Table, 
@@ -16,18 +16,18 @@ import {
   TableHead, 
   TableRow, 
   TableCell 
-} from '@/ui/table';
+} from '../../ui/table';
 import { Button, MODAL_DIMENSIONS, ScrollArea, Checkbox } from '@genispace/shared-ui';
 import { Input } from '@genispace/shared-ui';
 import { Textarea } from '@genispace/shared-ui';
-import { TagInput } from '@/ui/tag-input';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '@/ui/dialog';
+import { TagInput } from '../../ui/tag-input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from '../../ui/dialog';
 import { 
   DropdownMenu, 
   DropdownMenuTrigger, 
   DropdownMenuContent, 
   DropdownMenuItem
-} from '@/ui/dropdown-menu';
+} from '../../ui/dropdown-menu';
 import { 
   Plus, 
   RefreshCw, 
@@ -40,27 +40,27 @@ import {
   ArrowDown,
   Loader2
 } from 'lucide-react';
-import { queryDatasetData, insertDatasetData, updateDatasetData, deleteDatasetData, updateDatabaseData, insertDatabaseData, deleteDatabaseData, transactionDatabaseData, withDatasourceVersion } from '@/app/services/workbenchApi';
-import { resolveRuntimeDatasourceVersion } from '@/utils/datasourceVersion';
-import { buildDatabaseUpdateData, buildDatabaseUpdateConditions } from '@/utils/dataConfigUtils';
+import { queryDatasetData, insertDatasetData, updateDatasetData, deleteDatasetData, updateDatabaseData, insertDatabaseData, deleteDatabaseData, transactionDatabaseData, withDatasourceVersion } from '../../app/services/workbenchApi';
+import { resolveRuntimeDatasourceVersion } from '../../utils/datasourceVersion';
+import { buildDatabaseUpdateData, buildDatabaseUpdateConditions } from '../../utils/dataConfigUtils';
 import {
   ON_GLOBAL_ACTION_SUCCESS_BASE,
   ON_ROW_ACTION_SUCCESS_BASE,
   globalActionSuccessTriggerKey,
   rowActionSuccessTriggerKey,
-} from '@/config/componentTriggers';
-import { renderLucideIcon } from '@/utils/iconUtils';
-import type { TableColumnType } from '@/types/renderers';
+} from '../../config/componentTriggers';
+import { renderLucideIcon } from '../../utils/iconUtils';
+import type { TableColumnType } from '../../types/renderers';
 import { getFilterPanelGridClassName } from './tableFilterPanelGridClass';
 import type { TableAction } from '../../types';
-import apiClient from '@/lib/api/apiClient';
+import apiClient from '../../lib/api/apiClient';
 import { getDictionaryCellPresentation } from '../editable-table/editableTableDictionary';
 import {
   getTableActionButtonExtraClassName,
   getTableActionButtonLayoutClassName,
   getTableActionButtonSize,
   getTableActionButtonVariant,
-} from '@/utils/tableActionButtonRender';
+} from '../../utils/tableActionButtonRender';
 
 const renderIcon = (iconName?: string) => {
   return renderLucideIcon(iconName || '', "w-4 h-4");
@@ -137,15 +137,15 @@ import {
   PaginationNext, 
   PaginationPrevious, 
   PaginationEllipsis 
-} from '@/ui/pagination';
+} from '../../ui/pagination';
 import { Card, CardHeader, CardTitle, CardContent } from '@genispace/shared-ui';
 import { cn } from '@genispace/shared-utils';
 import Loading from '../../runtime/Loading';
-import { Skeleton } from '../../skeleton';
+import { Skeleton } from '../../skeleton/index';
 import { renderSwCell, type SwCellProps, type SwCellType } from '../cells/swCells';
 import { useBoundRows } from '../data/useBoundRows';
 import { Label } from '@genispace/shared-ui';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../ui/select';
 import { MultiSelect, type MultiSelectOption } from '@genispace/shared-ui';
 
 import { useParameterHandler, buildDataSourceFilters, buildFilterString as buildParameterFilterString } from '../../hooks/useParameterHandler';
@@ -156,18 +156,18 @@ import { useComponentCommunication } from '../../hooks/useComponentCommunication
 import { useParameterContext } from '../../contexts/ParameterContext';
 import { TableRendererProps, TableDataType } from '../../types/renderers';
 import { ParameterRecord, ParameterValue } from '../../types/parameters';
-import { ParameterUtils } from '@/utils/parameterUtils';
-import { buildWorkbenchPagePath } from '@/utils/workbenchPathUtils';
-import { mobilePushNavigate } from '@/mobile/utils/mobileNavigationStore';
-import { applyCustomStyles } from '@/utils/styleUtils';
-import { evaluateFormActionVisibility } from '@/utils/formActionVisibility';
-import { ConfirmDialog } from '@/ui/ConfirmDialog';
-import { ActionFormDialog } from '@/ui/ActionFormDialog';
-import { RecordDetailDialog } from '@/ui/RecordDetailDialog';
-import TaskInputRenderer, { type TaskInputRendererHandle } from '@/renderers/task-input/TaskInputRenderer';
+import { ParameterUtils } from '../../utils/parameterUtils';
+import { buildWorkbenchPagePath } from '../../utils/workbenchPathUtils';
+import { mobilePushNavigate } from '../../mobile/utils/mobileNavigationStore';
+import { applyCustomStyles } from '../../utils/styleUtils';
+import { evaluateFormActionVisibility } from '../../utils/formActionVisibility';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { ActionFormDialog } from '../../ui/ActionFormDialog';
+import { RecordDetailDialog } from '../../ui/RecordDetailDialog';
+import TaskInputRenderer, { type TaskInputRendererHandle } from '../task-input/TaskInputRenderer';
 import { useCurrentUser } from '../../hooks/useCurrentUser';
-import { getSystemParameterValue } from '@/utils/systemParameters';
-import { evaluateComputedExpression } from '@/utils/expressionUtils';
+import { getSystemParameterValue } from '../../utils/systemParameters';
+import { evaluateComputedExpression } from '../../utils/expressionUtils';
 
 const formatDateValue = (value: unknown, format: 'yyyy-MM-dd' | 'yyyy-MM-dd HH:mm:ss' = 'yyyy-MM-dd HH:mm:ss'): string => {
 
@@ -5879,9 +5879,9 @@ const TableRenderer: React.FC<TableRendererProps> = ({
       )}
 
       {showTableCardHeader && (
-        <CardHeader className={cn("table-header flex flex-row items-center justify-between space-y-0 pb-2", isNarrowFlow && "flex-wrap gap-y-2", fillCell && !stickyHeaderOn && "shrink-0")}>
+        <CardHeader className={cn("table-header flex flex-row flex-wrap gap-y-2 items-center justify-between space-y-0 pb-2", isNarrowFlow && "flex-wrap gap-y-2", fillCell && !stickyHeaderOn && "shrink-0")}>
           <div className={cn("flex items-center gap-4 flex-1", isNarrowFlow && "flex-wrap min-w-0")}>
-            {title && <CardTitle className="table-title font-semibold" style={{ fontSize: titleFontSize }}>{title}</CardTitle>}
+            {title && <CardTitle className="table-title font-semibold min-w-fit" style={{ fontSize: titleFontSize }}>{title}</CardTitle>}
             {!!databaseDataSourceConfig?.datasourceId && !useMockData && !enhancedDataSource?.datasetId && (databaseDataSourceConfig?.enableSort === true) && hasSortPlaceholder && sortState.size > 0 && (() => {
               const visibleCols = columns.filter(col => !col.hidden);
               return (
@@ -5910,7 +5910,7 @@ const TableRenderer: React.FC<TableRendererProps> = ({
             })()}
           </div>
 
-          <div className={cn("table-toolbar flex items-center", isNarrowFlow ? "flex-wrap gap-2" : "space-x-2")}>
+          <div className={cn("table-toolbar flex max-w-full flex-wrap items-center gap-2")}>
             {hasFilterableColumns && applyFilterButtonPlacement === 'toolbar_leading' && applyFiltersButtonEl}
             {globalActions.map((action) => {
               const hasActionIcon = action.icon && action.icon.trim() !== '';
@@ -6048,7 +6048,7 @@ const TableRenderer: React.FC<TableRendererProps> = ({
           <TableHeader className="table-head">
             <TableRow ref={frozenHeaderRowRef} className={cn('head-row dark:border-border', headerMuted && 'bg-slate-50 dark:bg-neutral-800/60')}>
               {deletable && (
-                <TableHead className="w-10 px-3">
+                <TableHead className="h-10 px-3 lg:h-[40px] w-10" style={{ fontSize: headerFontSize }}>
                   <Checkbox
                     checked={allPageSelected ? true : somePageSelected ? 'indeterminate' : false}
                     onCheckedChange={toggleSelectAllOnPage}
@@ -6081,7 +6081,7 @@ const TableRenderer: React.FC<TableRendererProps> = ({
                   <TableHead 
                     key={column.key || column.dataIndex}
                     className={cn(
-                      'column-header overflow-hidden',
+                      'column-header overflow-hidden lg:h-[40px]',
                       // Default min/max only when the column has no explicit width — otherwise the
                       // hard-coded min-w-[7.5rem] floors every column to ~120px and the configured
                       // width is ignored (esp. for narrow columns like a rank/index column).
@@ -6143,8 +6143,11 @@ const TableRenderer: React.FC<TableRendererProps> = ({
               })}
               {showActionsColumn && (
                 <TableHead
-                  className="actions-header min-w-0 shrink-0 text-right align-middle whitespace-nowrap"
-                  style={actionsColumnStyle}
+                  className={cn(
+                    'actions-header min-w-0 shrink-0 text-right align-middle whitespace-nowrap lg:h-[40px]',
+                    headerMuted && 'text-slate-500 dark:text-neutral-400 font-normal'
+                  )}
+                  style={{ ...actionsColumnStyle, fontSize: headerFontSize }}
                 >
                   <div className="flex min-w-0 max-w-full items-center justify-end">
                     {t('table.actions', 'Actions')}

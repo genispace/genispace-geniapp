@@ -83,7 +83,7 @@ export { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from './
 export { Collapsible, CollapsibleTrigger, CollapsibleContent } from './components/ui/collapsible';
 export { ScrollArea, ScrollBar } from './components/ui/scroll-area';
 export { Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription } from './components/ui/sheet';
-export { SidebarRail } from './components/ui/sidebar-rail';
+export { SidebarRail, SidebarTip } from './components/ui/sidebar-rail';
 
 // export * from './components/ui/sidebar';
 
@@ -229,6 +229,7 @@ export * from './components';
 export { HomepageBackground } from './components/features/home';
 
 // Feature namespaces - explicitly export to ensure TypeScript can resolve them
+export { HorizonRibbon } from './components/ui/horizon-ribbon';
 export * as Auth from './components/features/auth';
 export * as Task from './components/features/task';
 export * as Agent from './components/features/agent';
@@ -280,7 +281,7 @@ export {
   type RequireAuthProps,
   type RequireAuthUser,
 } from './components/features/auth/RequireAuth';
-export { LogoutNotificationPage } from './components/features/auth/LogoutNotificationPage';
+export { LogoutBoundary, LogoutNotificationPage } from './components/features/auth/LogoutNotificationPage';
 
 // Hooks
 export { useLockBodyScroll } from './hooks/useLockBodyScroll';
@@ -459,3 +460,7 @@ export * from './kit/ai';
 
 
 export { MethodViewField } from "./components/patterns/MethodViewField";
+
+export { ResponsiveNavigation } from './components/primitives/layout/ResponsiveNavigation';
+export { PartnerCustomerDialog } from './components/features/PartnerCustomerDialog';
+export * from './branding';
